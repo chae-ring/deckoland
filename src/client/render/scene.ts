@@ -206,6 +206,7 @@ export class VillageScene extends Phaser.Scene {
         stroke: '#fff7e8',
         strokeThickness: 4,
       })
+      .setResolution(4)
       .setOrigin(0.5, 1)
       .setDepth(FOCUS_DEPTH + 4)
       .setVisible(false);
@@ -1015,7 +1016,7 @@ export class VillageScene extends Phaser.Scene {
       a.cartBack.setVisible(false);
       a.cartFront.setVisible(false);
       const rx = room.cx + 22;
-      const ry = room.cy + 50;
+      const ry = room.cy + 40;
       this.houseDecko = { x: rx, y: ry, w, h };
       const t = game.t;
       const held = !!this.houseDrag;
