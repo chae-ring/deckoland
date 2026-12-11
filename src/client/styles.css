@@ -1967,7 +1967,7 @@ input[type="checkbox"] {
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   align-items: center;
   padding: var(--edge-top) max(var(--edge-right), 3vw) var(--edge-bottom) max(var(--edge-left), 2vw);
-  background: #b9dc8a;
+  background: #cfe2f0;
   overflow: hidden;
   text-align: center;
   transition: opacity 0.45s ease;
@@ -2047,8 +2047,11 @@ input[type="checkbox"] {
   paint-order: stroke fill;
   animation: title-drop 0.75s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.9s + var(--i) * 0.07s) both;
 }
-.title-side h1 span:nth-child(even) {
-  color: var(--sun);
+.title-side h1 span:nth-child(3n + 1) {
+  color: #ff6b5e;
+}
+.title-side h1 span:nth-child(3n) {
+  color: #7ad69a;
 }
 #title-start {
   min-width: clamp(190px, 26vw, 300px);
@@ -2056,9 +2059,9 @@ input[type="checkbox"] {
   padding: 10px 36px;
   border: var(--rim);
   border-radius: 999px;
-  background: var(--leaf);
+  background: #e8574c;
   box-shadow:
-    0 6px 0 #2a8a63,
+    0 6px 0 #b5382e,
     0 12px 22px #00000030;
   color: #fff;
   font-size: clamp(20px, 2.6vw, 30px);
@@ -2070,7 +2073,7 @@ input[type="checkbox"] {
 }
 #title-start:active {
   transform: translateY(3px);
-  box-shadow: 0 3px 0 #2a8a63;
+  box-shadow: 0 3px 0 #b5382e;
 }
 @media (max-aspect-ratio: 1 / 1) {
   .title-screen {
@@ -2176,13 +2179,34 @@ input[type="checkbox"] {
   transform-origin: 50% 0;
   animation: th-hang 3.6s ease-in-out infinite;
 }
-.th-flower {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: th-hang 3.4s ease-in-out var(--d) infinite;
+.th-bulb {
+  animation: th-bulb 1.6s ease-in-out var(--d, 0s) infinite;
 }
-.th-ripple {
-  animation: th-flow 5s linear infinite;
+.th-santa {
+  left: 28%;
+  top: -2%;
+  width: 38%;
+  transform: rotate(6deg);
+}
+.title-snow {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.title-snow i {
+  position: absolute;
+  top: -3vh;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #9fc0d99e,
+    0 0 6px #fff;
+  animation: th-snow var(--t) linear var(--d) infinite;
 }
 @keyframes th-breathe {
   50% {
@@ -2289,9 +2313,20 @@ input[type="checkbox"] {
     transform: rotate(3deg);
   }
 }
-@keyframes th-flow {
+@keyframes th-bulb {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes th-snow {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(var(--w), 55vh, 0);
+  }
   to {
-    stroke-dashoffset: -160;
+    transform: translate3d(0, 108vh, 0);
   }
 }
 @keyframes title-curtain {
@@ -2330,11 +2365,15 @@ input[type="checkbox"] {
   .title-screen::before {
     animation: none !important;
   }
-  .title-screen::before {
+  .title-screen::before,
+  .title-snow {
     display: none;
   }
 }
 .low-motion .title-screen *,
 .low-motion .title-screen::before {
   animation: none !important;
+}
+.low-motion .title-snow {
+  display: none;
 }

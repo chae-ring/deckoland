@@ -18,73 +18,71 @@ function rng(seed: number): () => number {
 function meadow(): string {
   const r = rng(7);
   const parts: string[] = [];
-  // Soft mowed stripes, so the grass is not one flat colour.
-  for (let i = 0; i < 9; i++)
-    parts.push(
-      `<rect x="${i * 200 - 100}" y="-50" width="100" height="1000" fill="#fff" opacity=".035" transform="rotate(14 800 450)"/>`,
-    );
-  for (let i = 0; i < 70; i++) {
+  // Quiet blue dips in the snow, so the ground is not one flat colour. No flowers: it is winter.
+  for (let i = 0; i < 34; i++) {
     const x = r() * 1600;
     const y = r() * 900;
+    const w = 14 + r() * 26;
     parts.push(
-      `<path d="M${x} ${y}q-3-9-6-11m6 11q0-10 1-13m-1 13q4-8 8-9" fill="none" stroke="#7fb05d" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>`,
-    );
-  }
-  for (let i = 0; i < 46; i++) {
-    const x = r() * 1600;
-    const y = r() * 900;
-    const sway = `style="--d:${(r() * 3).toFixed(2)}s"`;
-    const petal = ['#ffffff', '#fff3c2', '#ffd6e0'][Math.floor(r() * 3)];
-    parts.push(
-      `<g class="th-flower" ${sway} transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><circle cx="0" cy="-5" r="3.6" fill="${petal}"/><circle cx="5" cy="0" r="3.6" fill="${petal}"/><circle cx="0" cy="5" r="3.6" fill="${petal}"/><circle cx="-5" cy="0" r="3.6" fill="${petal}"/><circle r="3" fill="#ffc94d"/></g>`,
+      `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${w.toFixed(0)}" ry="${(w * 0.22).toFixed(1)}" fill="#a9c6dc" opacity=".45"/>`,
     );
   }
   return parts.join('');
 }
 
-function tree(x: number, y: number, size: number, fruit = ''): string {
+/** A snowy pine; a decorated one wears baubles and a star. */
+function tree(x: number, y: number, size: number, decorated = false): string {
   const s = size;
-  const dots = fruit
+  const tier = (cy: number, w: number, h: number): string =>
+    `<path d="M${-w * s} ${cy * s}L0 ${(cy - h) * s}L${w * s} ${cy * s}Z" fill="#3f8a5a" stroke="#3f8a5a" stroke-width="${10 * s}" stroke-linejoin="round"/><path d="M${-w * 0.62 * s} ${(cy - h * 0.42) * s}L0 ${(cy - h) * s}L${w * 0.62 * s} ${(cy - h * 0.42) * s}Q0 ${(cy - h * 0.2) * s} ${-w * 0.62 * s} ${(cy - h * 0.42) * s}Z" fill="#fff" stroke="#fff" stroke-width="${6 * s}" stroke-linejoin="round"/>`;
+  const baubles = decorated
     ? [
-        [-18, -6],
-        [14, -24],
-        [8, 8],
-        [-6, -30],
+        [-18, -34, '#ff5a4d'],
+        [16, -62, '#ffd35a'],
+        [-8, -96, '#5aa8ff'],
+        [22, -22, '#ffd35a'],
+        [-30, -14, '#5aa8ff'],
       ]
-        .map(([dx, dy]) => `<circle cx="${dx! * s}" cy="${dy! * s - 60 * s}" r="${5 * s}" fill="${fruit}"/>`)
+        .map(
+          ([dx, dy, c]) =>
+            `<circle class="th-bulb" style="--d:${(Math.abs(Number(dx)) % 5) * 0.4}s" cx="${Number(dx) * s}" cy="${Number(dy) * s}" r="${5 * s}" fill="${c}"/>`,
+        )
         .join('')
     : '';
-  return `<g class="th-tree" transform="translate(${x} ${y})"><ellipse cx="0" cy="${4 * s}" rx="${46 * s}" ry="${12 * s}" fill="#4d7a3a" opacity=".28"/><rect x="${-9 * s}" y="${-40 * s}" width="${18 * s}" height="${46 * s}" rx="${6 * s}" fill="#9a6a3f"/><circle cx="${-26 * s}" cy="${-62 * s}" r="${34 * s}" fill="#5fa24f"/><circle cx="${26 * s}" cy="${-62 * s}" r="${34 * s}" fill="#5fa24f"/><circle cx="0" cy="${-86 * s}" r="${40 * s}" fill="#74b85d"/><circle cx="${-14 * s}" cy="${-96 * s}" r="${16 * s}" fill="#8ccc70" opacity=".7"/>${dots}</g>`;
+  const star = decorated
+    ? `<path class="th-bulb" d="M0 ${-166 * s}l${6 * s} ${14 * s} ${15 * s} ${2 * s} ${-11 * s} ${10 * s} ${3 * s} ${15 * s} ${-13 * s}-${8 * s} ${-13 * s} ${8 * s} ${3 * s}-${15 * s} ${-11 * s}-${10 * s} ${15 * s}-${2 * s}z" fill="#ffd35a"/>`
+    : '';
+  return `<g class="th-tree" transform="translate(${x} ${y})"><ellipse cx="0" cy="${4 * s}" rx="${50 * s}" ry="${12 * s}" fill="#9db9cf" opacity=".6"/><rect x="${-8 * s}" y="${-24 * s}" width="${16 * s}" height="${30 * s}" rx="${4 * s}" fill="#8a5a32"/>${tier(-14, 52, 62)}${tier(-62, 42, 56)}${tier(-106, 30, 50)}${baubles}${star}</g>`;
 }
 
 function bush(x: number, y: number, size: number): string {
   const s = size;
-  return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="${4 * s}" rx="${44 * s}" ry="${9 * s}" fill="#3f6b32" opacity=".3"/><circle cx="${-22 * s}" cy="${-12 * s}" r="${24 * s}" fill="#5aa04a"/><circle cx="${20 * s}" cy="${-14 * s}" r="${26 * s}" fill="#68b155"/><circle cx="0" cy="${-26 * s}" r="${26 * s}" fill="#79c162"/></g>`;
+  return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="${4 * s}" rx="${46 * s}" ry="${9 * s}" fill="#9db9cf" opacity=".6"/><circle cx="${-22 * s}" cy="${-12 * s}" r="${24 * s}" fill="#4a9560"/><circle cx="${20 * s}" cy="${-14 * s}" r="${26 * s}" fill="#56a46a"/><circle cx="0" cy="${-26 * s}" r="${26 * s}" fill="#62b075"/><ellipse cx="0" cy="${-46 * s}" rx="${24 * s}" ry="${8 * s}" fill="#fff"/><ellipse cx="${-26 * s}" cy="${-30 * s}" rx="${14 * s}" ry="${6 * s}" fill="#fff"/><ellipse cx="${26 * s}" cy="${-32 * s}" rx="${14 * s}" ry="${6 * s}" fill="#fff"/></g>`;
 }
 
 export const BACKGROUND = `
 <svg class="th-meadow" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
-    <linearGradient id="th-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3e08e"/><stop offset="1" stop-color="#a5d081"/></linearGradient>
-    <radialGradient id="th-glow" cx=".3" cy=".5" r=".7"><stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="th-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4f0f8"/><stop offset="1" stop-color="#c3d9ea"/></linearGradient>
+    <radialGradient id="th-glow" cx=".3" cy=".5" r=".7"><stop offset="0" stop-color="#fff6d8" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
   </defs>
   <rect x="-50" y="-50" width="1700" height="1000" fill="url(#th-grass)"/>
   ${meadow()}
-  <path class="th-river" d="M1010-40C1060 90 880 150 960 270s190 120 250 200 60 170 150 230 160 100 300 130" fill="none" stroke="#e9d9a6" stroke-width="86" stroke-linecap="round"/>
-  <path d="M1010-40C1060 90 880 150 960 270s190 120 250 200 60 170 150 230 160 100 300 130" fill="none" stroke="#8fd0e6" stroke-width="64" stroke-linecap="round"/>
-  <path class="th-ripple" d="M1010-40C1060 90 880 150 960 270s190 120 250 200 60 170 150 230 160 100 300 130" fill="none" stroke="#d6f1fa" stroke-width="5" stroke-linecap="round" stroke-dasharray="26 54" opacity=".9"/>
-  <ellipse cx="1180" cy="330" rx="20" ry="9" fill="#9aa8a6"/><ellipse cx="1195" cy="325" rx="12" ry="6" fill="#b5c1be"/>
-  ${tree(1420, 200, 1.05, '#f08a3c')}
-  ${tree(1140, 130, 0.85)}
-  ${tree(1530, 560, 0.95)}
-  ${tree(70, 130, 1.25)}
-  ${tree(40, 640, 1.1)}
-  ${tree(1020, 760, 0.8, '#e5584d')}
-  ${bush(1320, 80, 0.9)}
-  ${bush(1470, 420, 1)}
-  ${bush(1010, 560, 0.8)}
-  ${bush(1560, 820, 1.2)}
-  ${bush(120, 840, 1.1)}
+  <path d="M1010-40C1060 90 880 150 960 270s190 120 250 200 60 170 150 230 160 100 300 130" fill="none" stroke="#fff" stroke-width="92" stroke-linecap="round"/>
+  <path d="M1010-40C1060 90 880 150 960 270s190 120 250 200 60 170 150 230 160 100 300 130" fill="none" stroke="#a9dcef" stroke-width="64" stroke-linecap="round"/>
+  <path d="M1010-40C1060 90 880 150 960 270s190 120 250 200 60 170 150 230 160 100 300 130" fill="none" stroke="#e8f8ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="34 70" opacity=".9"/>
+  ${tree(1420, 230, 1.15, true)}
+  ${tree(1150, 150, 0.85)}
+  ${tree(1530, 600, 1)}
+  ${tree(70, 170, 1.3)}
+  ${tree(40, 680, 1.1)}
+  ${tree(1020, 800, 0.85)}
+  ${bush(1320, 90, 0.9)}
+  ${bush(1470, 440, 1)}
+  ${bush(1010, 580, 0.8)}
+  ${bush(1560, 850, 1.2)}
+  ${bush(120, 870, 1.1)}
+  <ellipse cx="800" cy="930" rx="1100" ry="70" fill="#fff"/>
   <rect x="-50" y="-50" width="1700" height="1000" fill="url(#th-glow)"/>
 </svg>`;
 
@@ -109,12 +107,12 @@ const HOUSE_BACK = `
     <clipPath id="th-in"><path d="M120 690V335L400 119L680 335V690Z"/></clipPath>
     <radialGradient id="th-lamp"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient>
   </defs>
-  <ellipse cx="400" cy="724" rx="340" ry="22" fill="#3f6b32" opacity=".3"/>
+  <ellipse cx="400" cy="730" rx="360" ry="28" fill="#b3cde1"/><ellipse cx="400" cy="722" rx="352" ry="24" fill="#fff"/>
   <g class="th-smoke">
     <circle class="th-smoke-puff" cx="312" cy="18" r="13" fill="#fff"/><circle class="th-smoke-puff" style="--d:1.4s" cx="312" cy="18" r="11" fill="#fff"/><circle class="th-smoke-puff" style="--d:2.8s" cx="312" cy="18" r="12" fill="#fff"/>
   </g>
   <rect x="268" y="40" width="84" height="120" rx="8" fill="#f4e3c0"/><rect x="268" y="40" width="84" height="120" rx="8" fill="none" stroke="#e2cba0" stroke-width="3"/>
-  <rect x="256" y="26" width="108" height="26" rx="9" fill="#f9edd0"/><rect x="274" y="30" width="72" height="9" rx="4" fill="#caa978"/>
+  <rect x="256" y="26" width="108" height="26" rx="9" fill="#f9edd0"/><path d="M252 34C252 18 276 14 310 14S368 18 368 34C350 28 330 38 310 32S270 38 252 34Z" fill="#fff"/><rect x="274" y="30" width="72" height="9" rx="4" fill="#caa978"/>
   <path d="M104 706V326L400 98L696 326V706Z" fill="#f8ecd2" stroke="#f8ecd2" stroke-width="36" stroke-linejoin="round"/>
   <g clip-path="url(#th-in)">
     <rect x="100" y="90" width="600" height="320" fill="#f8e3b8"/>
@@ -131,7 +129,7 @@ const HOUSE_BACK = `
     <rect x="356" y="178" width="88" height="88" rx="8" fill="#bfe6f2"/>
     <path d="M400 178V266M356 222H444" stroke="#c98f55" stroke-width="7"/>
     <path d="M366 190l22 0-22 22z" fill="#fff" opacity=".45"/>
-    <rect x="338" y="272" width="124" height="10" rx="5" fill="#b9814a"/>
+    <rect x="338" y="272" width="124" height="10" rx="5" fill="#b9814a"/><circle cx="400" cy="222" r="24" fill="none" stroke="#3f8a5a" stroke-width="11"/><circle cx="388" cy="205" r="3.5" fill="#ff5a4d"/><circle cx="414" cy="238" r="3.5" fill="#ff5a4d"/><circle cx="381" cy="236" r="3" fill="#ffd35a"/><path d="M392 246l8-6 8 6-4-9h-8z" fill="#e5483d"/><circle cx="400" cy="245" r="4" fill="#e5483d"/>
     <!-- loft: bed -->
     <rect x="132" y="338" width="18" height="62" rx="7" fill="#a56f3e"/>
     <rect x="326" y="358" width="14" height="42" rx="6" fill="#a56f3e"/>
@@ -142,8 +140,12 @@ const HOUSE_BACK = `
     <circle cx="378" cy="364" r="3" fill="#6f4a28"/><circle cx="378" cy="386" r="3" fill="#6f4a28"/>
     <rect x="364" y="326" width="28" height="26" rx="4" fill="#e9c36c"/><rect x="368" y="320" width="20" height="8" rx="3" fill="#cfa04c"/>
     <ellipse cx="480" cy="398" rx="82" ry="8" fill="#cfe2a6"/>
-    <g class="th-leafy"><rect x="604" y="356" width="40" height="40" rx="8" fill="#c8794d"/><rect x="600" y="350" width="48" height="12" rx="6" fill="#d98c5f"/>
-      <path d="M624 350C596 320 600 290 612 276C622 300 626 322 624 350Z" fill="#4f9a4b"/><path d="M624 350C650 322 656 294 640 270C632 298 626 320 624 350Z" fill="#69b25a"/><path d="M624 350C618 316 624 296 626 262C640 296 634 326 624 350Z" fill="#5aa84f"/></g>
+    <g class="th-xmas"><rect x="617" y="386" width="16" height="10" rx="2" fill="#8a5a32"/>
+      <path d="M625 316L598 354H652Z" fill="#3f8a5a" stroke="#3f8a5a" stroke-width="8" stroke-linejoin="round"/><path d="M625 336L592 376H658Z" fill="#4a9a66" stroke="#4a9a66" stroke-width="8" stroke-linejoin="round"/>
+      <circle class="th-bulb" cx="618" cy="350" r="3.6" fill="#ff5a4d"/><circle class="th-bulb" style="--d:.5s" cx="634" cy="362" r="3.6" fill="#ffd35a"/><circle class="th-bulb" style="--d:1s" cx="610" cy="372" r="3.6" fill="#5aa8ff"/><circle class="th-bulb" style="--d:.3s" cx="640" cy="378" r="3.6" fill="#ff5a4d"/><circle class="th-bulb" style="--d:.8s" cx="626" cy="336" r="3.6" fill="#ffd35a"/>
+      <path class="th-bulb" d="M625 304l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd35a"/></g>
+    <rect x="574" y="384" width="20" height="14" rx="2" fill="#e5483d"/><path d="M584 384V398M574 391H594" stroke="#ffd35a" stroke-width="3"/>
+    <rect x="652" y="388" width="16" height="10" rx="2" fill="#4a9a66"/><path d="M660 388V398M652 393H668" stroke="#ffe9a0" stroke-width="2.5"/>
     <!-- hanging plant -->
     <path d="M556 214V262" stroke="#8a5a32" stroke-width="2.5"/>
     <g class="th-sway"><rect x="540" y="258" width="32" height="26" rx="9" fill="#d98c5f"/>
@@ -179,10 +181,12 @@ const HOUSE_BACK = `
   <path d="M60 342L400 80L740 342" fill="none" stroke="#3f566c" stroke-width="80" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M60 336L400 74L740 336" fill="none" stroke="#55708a" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M96 318L400 84L704 318" fill="none" stroke="#6a869f" stroke-width="10" stroke-linecap="round" opacity=".7"/>
-  <path d="M120 350L400 135L680 350" fill="none" stroke="#46607a" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 20" opacity=".8"/>
+  <path d="M64 384L400 122L736 384" fill="none" stroke="#3b4a3e" stroke-width="2.4" stroke-linecap="round" opacity=".8"/><circle class="th-bulb" style="--d:0.00s" cx="92" cy="371" r="5.5" fill="#ff5a4d"/><circle class="th-bulb" style="--d:0.35s" cx="120" cy="344" r="5.5" fill="#ffd35a"/><circle class="th-bulb" style="--d:0.70s" cx="148" cy="328" r="5.5" fill="#5ad07a"/><circle class="th-bulb" style="--d:1.05s" cx="176" cy="301" r="5.5" fill="#5aa8ff"/><circle class="th-bulb" style="--d:0.00s" cx="204" cy="284" r="5.5" fill="#ff5a4d"/><circle class="th-bulb" style="--d:0.35s" cx="232" cy="257" r="5.5" fill="#ffd35a"/><circle class="th-bulb" style="--d:0.70s" cx="260" cy="240" r="5.5" fill="#5ad07a"/><circle class="th-bulb" style="--d:1.05s" cx="288" cy="213" r="5.5" fill="#5aa8ff"/><circle class="th-bulb" style="--d:0.00s" cx="316" cy="196" r="5.5" fill="#ff5a4d"/><circle class="th-bulb" style="--d:0.35s" cx="344" cy="170" r="5.5" fill="#ffd35a"/><circle class="th-bulb" style="--d:0.70s" cx="372" cy="153" r="5.5" fill="#5ad07a"/><circle class="th-bulb" style="--d:1.05s" cx="428" cy="153" r="5.5" fill="#5aa8ff"/><circle class="th-bulb" style="--d:0.00s" cx="456" cy="170" r="5.5" fill="#ff5a4d"/><circle class="th-bulb" style="--d:0.35s" cx="484" cy="196" r="5.5" fill="#ffd35a"/><circle class="th-bulb" style="--d:0.70s" cx="512" cy="213" r="5.5" fill="#5ad07a"/><circle class="th-bulb" style="--d:1.05s" cx="540" cy="240" r="5.5" fill="#5aa8ff"/><circle class="th-bulb" style="--d:0.00s" cx="568" cy="257" r="5.5" fill="#ff5a4d"/><circle class="th-bulb" style="--d:0.35s" cx="596" cy="284" r="5.5" fill="#ffd35a"/><circle class="th-bulb" style="--d:0.70s" cx="624" cy="301" r="5.5" fill="#5ad07a"/><circle class="th-bulb" style="--d:1.05s" cx="652" cy="328" r="5.5" fill="#5aa8ff"/><circle class="th-bulb" style="--d:0.00s" cx="680" cy="344" r="5.5" fill="#ff5a4d"/><circle class="th-bulb" style="--d:0.35s" cx="708" cy="371" r="5.5" fill="#ffd35a"/>
+  <path d="M52 296L400 33L748 296" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 292L400 38L742 292" fill="none" stroke="#e3f0f8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
   <g transform="translate(176 246) rotate(-37.7)"><rect x="-38" y="-24" width="76" height="48" rx="8" fill="#d9b27a"/><rect x="-31" y="-17" width="62" height="34" rx="4" fill="#bfe6f2"/><path d="M0-17V17M-31 0H31" stroke="#d9b27a" stroke-width="5"/></g>
-  <path d="M92 360C70 410 90 440 76 500C62 560 92 590 80 640" fill="none" stroke="#5aa84f" stroke-width="5" stroke-linecap="round"/>
-  <g fill="#6cb85c"><ellipse cx="80" cy="420" rx="12" ry="7" transform="rotate(-30 80 420)"/><ellipse cx="94" cy="470" rx="12" ry="7" transform="rotate(25 94 470)"/><ellipse cx="72" cy="530" rx="12" ry="7" transform="rotate(-20 72 530)"/><ellipse cx="88" cy="590" rx="12" ry="7" transform="rotate(30 88 590)"/><ellipse cx="82" cy="380" rx="11" ry="6" transform="rotate(20 82 380)"/></g>
+  <path d="M92 360C70 410 90 440 76 500C62 560 92 590 80 640" fill="none" stroke="#3f8a5a" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#4a9a66"><ellipse cx="80" cy="420" rx="12" ry="7" transform="rotate(-30 80 420)"/><ellipse cx="94" cy="470" rx="12" ry="7" transform="rotate(25 94 470)"/><ellipse cx="72" cy="530" rx="12" ry="7" transform="rotate(-20 72 530)"/><ellipse cx="88" cy="590" rx="12" ry="7" transform="rotate(30 88 590)"/><ellipse cx="82" cy="380" rx="11" ry="6" transform="rotate(20 82 380)"/></g>
+  <circle class="th-bulb" cx="76" cy="425" r="4.5" fill="#ff5a4d"/><circle class="th-bulb" style="--d:.6s" cx="92" cy="480" r="4.5" fill="#ffd35a"/><circle class="th-bulb" style="--d:1.1s" cx="74" cy="540" r="4.5" fill="#ff5a4d"/><circle class="th-bulb" style="--d:.3s" cx="86" cy="600" r="4.5" fill="#ffd35a"/>
 </svg>`;
 
 const HOUSE_FRONT = `
@@ -208,9 +212,11 @@ const HOUSE_FRONT = `
   <rect x="560" y="650" width="112" height="30" rx="12" fill="#f6e3a6"/>
   <rect x="546" y="676" width="12" height="14" rx="3" fill="#a56f3e"/><rect x="674" y="676" width="12" height="14" rx="3" fill="#a56f3e"/>
   <!-- foreground bushes and flowers -->
-  <g transform="translate(70 716)"><circle cx="0" cy="-14" r="26" fill="#5aa04a"/><circle cx="32" cy="-10" r="22" fill="#68b155"/><circle cx="14" cy="-28" r="22" fill="#79c162"/></g>
-  <g transform="translate(735 716)"><circle cx="0" cy="-14" r="26" fill="#5aa04a"/><circle cx="-30" cy="-8" r="22" fill="#68b155"/><circle cx="-12" cy="-28" r="22" fill="#79c162"/></g>
-  <g fill="#fff"><circle cx="150" cy="736" r="5"/><circle cx="640" cy="742" r="5"/><circle cx="700" cy="730" r="5"/></g><g fill="#ffc94d"><circle cx="150" cy="736" r="2.5"/><circle cx="640" cy="742" r="2.5"/><circle cx="700" cy="730" r="2.5"/></g>
+  <g transform="translate(70 716)"><circle cx="0" cy="-14" r="26" fill="#4a9560"/><circle cx="32" cy="-10" r="22" fill="#56a46a"/><circle cx="14" cy="-28" r="22" fill="#62b075"/><ellipse cx="14" cy="-48" rx="26" ry="8" fill="#fff"/></g>
+  <g transform="translate(735 716)"><circle cx="0" cy="-14" r="26" fill="#4a9560"/><circle cx="-30" cy="-8" r="22" fill="#56a46a"/><circle cx="-12" cy="-28" r="22" fill="#62b075"/><ellipse cx="-12" cy="-48" rx="26" ry="8" fill="#fff"/></g>
+  <rect x="132" y="716" width="30" height="26" rx="4" fill="#e5483d"/><path d="M147 716V742M132 729H162" stroke="#ffd35a" stroke-width="4"/><path d="M147 716c-8-10-16-4-8 0zM147 716c8-10 16-4 8 0z" fill="#ffd35a"/>
+  <rect x="166" y="726" width="22" height="18" rx="3" fill="#4a9a66"/><path d="M177 726V744M166 735H188" stroke="#fff5cf" stroke-width="3"/>
+  <rect x="628" y="722" width="26" height="22" rx="4" fill="#5aa8ff"/><path d="M641 722V744M628 733H654" stroke="#fff" stroke-width="3.5"/>
 </svg>`;
 
 interface Resident {
@@ -222,6 +228,9 @@ interface Resident {
   foot: number;
   extra?: string;
 }
+
+const SANTA =
+  '<svg class="th-santa" viewBox="0 0 50 44" aria-hidden="true"><path d="M4 36C8 12 24 2 42 10c-6 2-8 8-8 12l10 14z" fill="#e5483d"/><rect x="2" y="32" width="44" height="10" rx="5" fill="#fff"/><circle cx="43" cy="10" r="6" fill="#fff"/></svg>';
 
 const RESIDENTS: Resident[] = [
   {
@@ -240,7 +249,8 @@ const RESIDENTS: Resident[] = [
     cx: 506,
     foot: 398,
     extra:
-      '<svg class="th-can" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 14h28v22a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="#6aa3c8"/><path d="M36 20L56 8l2 5-20 14z" fill="#5b93b8"/><path d="M12 14c0-9 20-9 20 0" fill="none" stroke="#4f86ab" stroke-width="3"/><rect x="6" y="12" width="32" height="5" rx="2" fill="#8dbfde"/></svg><i class="th-drop" style="--d:0s"></i><i class="th-drop" style="--d:.35s"></i><i class="th-drop" style="--d:.7s"></i>',
+      '<svg class="th-can" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 14h28v22a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="#6aa3c8"/><path d="M36 20L56 8l2 5-20 14z" fill="#5b93b8"/><path d="M12 14c0-9 20-9 20 0" fill="none" stroke="#4f86ab" stroke-width="3"/><rect x="6" y="12" width="32" height="5" rx="2" fill="#8dbfde"/></svg><i class="th-drop" style="--d:0s"></i><i class="th-drop" style="--d:.35s"></i><i class="th-drop" style="--d:.7s"></i>' +
+      SANTA,
   },
   {
     role: 'cook',
@@ -251,7 +261,7 @@ const RESIDENTS: Resident[] = [
     extra:
       '<svg class="th-hat" viewBox="0 0 60 48" aria-hidden="true"><path d="M10 44V30C-2 28-2 6 16 8c4-8 24-8 28 0 18-2 18 20 6 22v14z" fill="#fff"/><path d="M10 38h40" stroke="#e6e1d6" stroke-width="3"/></svg><svg class="th-spoon" viewBox="0 0 12 50" aria-hidden="true"><rect x="5" y="8" width="3" height="40" rx="1.5" fill="#a56f3e"/><ellipse cx="6.5" cy="8" rx="5" ry="7" fill="#c58f58"/></svg>',
   },
-  { role: 'coder', kind: 'red', accessory: 'none', cx: 386, foot: 652 },
+  { role: 'coder', kind: 'red', accessory: 'none', cx: 386, foot: 652, extra: SANTA },
   {
     role: 'reader',
     kind: 'blue',
@@ -259,7 +269,8 @@ const RESIDENTS: Resident[] = [
     cx: 618,
     foot: 654,
     extra:
-      '<svg class="th-book" viewBox="0 0 56 40" aria-hidden="true"><path d="M2 8c12-4 20-2 26 3v27c-6-5-14-7-26-3z" fill="#e9c36c"/><path d="M54 8c-12-4-20-2-26 3v27c6-5 14-7 26-3z" fill="#f6dd96"/><path d="M28 11v27" stroke="#a56f3e" stroke-width="2.5"/></svg>',
+      '<svg class="th-book" viewBox="0 0 56 40" aria-hidden="true"><path d="M2 8c12-4 20-2 26 3v27c-6-5-14-7-26-3z" fill="#e9c36c"/><path d="M54 8c-12-4-20-2-26 3v27c6-5 14-7 26-3z" fill="#f6dd96"/><path d="M28 11v27" stroke="#a56f3e" stroke-width="2.5"/></svg>' +
+      SANTA,
   },
 ];
 
@@ -272,6 +283,15 @@ export function mountTitleArt(painter: PropsPainter): void {
   const house = document.getElementById('title-house');
   if (!sky || !house || house.childElementCount) return;
   sky.innerHTML = BACKGROUND;
+  const snow = document.getElementById('title-snow');
+  if (snow && !snow.childElementCount) {
+    const r = rng(11);
+    snow.innerHTML = Array.from({ length: 64 }, () => {
+      const size = 4 + r() * 6;
+      const fall = 7 + r() * 7;
+      return `<i style="--x:${(r() * 100).toFixed(1)}%;--s:${size.toFixed(1)}px;--t:${fall.toFixed(1)}s;--d:-${(r() * fall).toFixed(1)}s;--w:${((r() - 0.5) * 90).toFixed(0)}px"></i>`;
+    }).join('');
+  }
   const people = RESIDENTS.map((who, i) => {
     const left = pct(who.cx - RESIDENT_W / 2 - VIEW.x, VIEW.w);
     const top = pct(who.foot - RESIDENT_H * 0.9 - VIEW.y, VIEW.h);
