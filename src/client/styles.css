@@ -2183,17 +2183,6 @@ input[type="checkbox"] {
   justify-items: center;
   gap: 10px;
 }
-#title-worlds {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid #b7a589;
-  border-radius: 999px;
-  background: var(--paper);
-  color: #59432e;
-  font-size: 0.9rem;
-  font-weight: 750;
-  animation: title-fade 0.5s ease 1.9s both;
-}
 .title-tap {
   margin: 0;
   color: #fff;

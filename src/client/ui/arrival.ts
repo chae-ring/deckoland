@@ -304,7 +304,6 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
   function showTitle(): void {
     game.arriving = true;
     const screen = el('title');
-    const worlds = buttonEl('title-worlds');
     screen.hidden = false;
     mountTitleArt(painter);
     screen.focus({ preventScroll: true });
@@ -326,10 +325,6 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
         },
         calm ? 0 : 450,
       );
-    };
-    worlds.onclick = () => {
-      hideTitle();
-      showLibrary();
     };
     screen.addEventListener('click', (event) => {
       if (!(event.target instanceof Element && event.target.closest('button'))) void go();
