@@ -308,13 +308,13 @@ pub fn stop(app: &AppHandle, reopen: bool) {
 pub fn install(app: &AppHandle) -> tauri::Result<()> {
     app.manage(WalkState::default());
     let home = MenuItem::with_id(app, "walk-home", "집으로 돌아가기", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "walk-quit", "덱코랜드 종료", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "walk-quit", "Deckoland 종료", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&home, &quit])?;
     let tray = TrayIconBuilder::with_id(TRAY)
         .icon(Image::from_bytes(include_bytes!(
             "../../desktop/native/tray.png"
         ))?)
-        .tooltip("덱코랜드 · 바탕 화면 산책")
+        .tooltip("Deckoland · 바탕 화면 산책")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -365,7 +365,7 @@ pub async fn start_walk(window: WebviewWindow, app: AppHandle, pet: Pet) -> Resu
     }
     if !confirm(
         &window,
-        "덱코랜드 · 바탕 화면 산책",
+        "Deckoland · 바탕 화면 산책",
         "산책 중에만 이 PC의 바탕 화면 아이콘과 열린 창 이름을 읽어요. 정보는 이 기기를 벗어나지 않으며, 앱은 별도로 확인한 뒤에만 열어요. 산책을 시작할까요?",
     )
     .await?
@@ -414,7 +414,7 @@ fn show_walk(app: &AppHandle, id: u64) -> Result<(), String> {
         return Err(fail());
     }
     let walk = WebviewWindowBuilder::new(app, WALK, WebviewUrl::App("walk.html".into()))
-        .title("덱코랜드 · 바탕 화면 산책")
+        .title("Deckoland · Desktop walk")
         .decorations(false)
         .transparent(true)
         .shadow(false)
@@ -626,7 +626,7 @@ pub async fn open_item(window: WebviewWindow, app: AppHandle, id: u64) -> Result
     };
     let approved = confirm(
         &window,
-        "덱코랜드 · 앱 열기",
+        "Deckoland · 앱 열기",
         &format!("바탕 화면의 ‘{}’ 앱을 열까요?", launch.label),
     )
     .await;

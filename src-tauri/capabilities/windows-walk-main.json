@@ -1,8 +1,13 @@
 {
   "identifier": "windows-walk-main",
-  "description": "Allow only the packaged Windows house to start a desktop walk",
+  "description": "Allow only the packaged Windows house to start a desktop walk and to move, minimize or close its own frameless window",
   "platforms": ["windows"],
   "local": true,
   "windows": ["main"],
-  "permissions": ["allow-start-walk"]
+  "permissions": [
+    "allow-start-walk",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-close"
+  ]
 }

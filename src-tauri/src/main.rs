@@ -41,16 +41,18 @@ fn game_window(app: &AppHandle) -> tauri::Result<()> {
         return window.set_focus();
     }
     #[cfg(target_os = "windows")]
-    let (width, height, min_width, min_height) = (400.0, 640.0, 400.0, 640.0);
+    let (width, height, min_width, min_height) = (400.0, 674.0, 400.0, 674.0);
     #[cfg(not(target_os = "windows"))]
     let (width, height, min_width, min_height) = (1280.0, 800.0, 700.0, 480.0);
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-        .title("덱코랜드")
+        .title("Deckoland")
         .inner_size(width, height)
         .min_inner_size(min_width, min_height)
         // 채팅창만 한 작은 앱 창: Windows 에서는 크기를 고정한다.
         .resizable(cfg!(not(target_os = "windows")))
         .maximizable(cfg!(not(target_os = "windows")))
+        // Windows: the page draws its own title bar (logo, name, minimize, close) like the Decko app.
+        .decorations(cfg!(not(target_os = "windows")))
         .center()
         .on_navigation(|url| {
             if url.as_str() == ONLINE {
@@ -103,7 +105,7 @@ fn main() {
     ]);
     let app = builder
         .menu(|app| {
-            let menu = SubmenuBuilder::new(app, "덱코랜드")
+            let menu = SubmenuBuilder::new(app, "Deckoland")
                 .text("open-game", "혼자 마을")
                 .text("open-online", "온라인 마을 · 브라우저")
                 .text("open-pet", "작은 덱코 띄우기")
@@ -111,7 +113,7 @@ fn main() {
                 .text("roam-pause", "덱코 산책 잠시 멈추기")
                 .text("roam-stop", "산책하는 덱코 닫기")
                 .separator()
-                .quit_with_text("덱코랜드 종료")
+                .quit_with_text("Deckoland 종료")
                 .build()?;
             MenuBuilder::new(app).item(&menu).build()
         })

@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { cellAt } from '../shared/gardening';
 import { villageMap } from '../shared/village';
 import { Game } from './app';
-import { APP_MODE, DESKTOP } from './desktop';
+import { APP_MODE, closeWindow, DESKTOP, FRAMELESS, minimizeWindow } from './desktop';
 import { PropsPainter } from './render/props';
 import { type Client, VillageScene } from './render/scene';
 import { Atmosphere } from './render/weather';
@@ -13,6 +13,12 @@ import { createHud } from './ui/hud';
 
 document.documentElement.classList.toggle('app', APP_MODE);
 document.documentElement.classList.toggle('desktop', DESKTOP);
+document.documentElement.classList.toggle('frameless', FRAMELESS);
+if (FRAMELESS) {
+  document.getElementById('appTitlebar')!.hidden = false;
+  document.getElementById('tbMin')!.onclick = minimizeWindow;
+  document.getElementById('tbClose')!.onclick = closeWindow;
+}
 if (APP_MODE) applySavedTheme();
 
 const game = new Game();
