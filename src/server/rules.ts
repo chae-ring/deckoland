@@ -1,6 +1,8 @@
 // Authoritative village rules. Pure functions over the space and profile
 // objects loaded from the Durable Object's SQLite storage.
+
 import { AVATAR_COLOR_PATTERN, avatarColor } from '../shared/avatar';
+import { CLIMB_NPC, CLIMB_REACH, CLIMB_REWARD, type ClimbTrack, climbRefusal, startClimbTrack } from '../shared/climb';
 import {
   ACCESSORIES,
   type Accessory,
@@ -20,6 +22,7 @@ import { needsPlacementSpace } from '../shared/furniture';
 import { emptyGround, type GroundState } from '../shared/gardening';
 import { ownsToolForAction } from '../shared/gear';
 import { award, beginWalk, eat, endWalk, type Growth, isFood, newGrowth, viewGrowth } from '../shared/growth';
+import type { HomeStyle } from '../shared/house-style';
 import { settleIncome } from '../shared/income';
 import { type Layout, loadLayout } from '../shared/layout';
 import { hasIslandFinish, type MapRecipe } from '../shared/map-recipe';
@@ -52,6 +55,7 @@ export interface Profile extends Growth {
   color: string;
   accessory: string;
   roof: string;
+  homeStyle?: HomeStyle;
   decor: string;
   coins: number;
   bought: boolean;
@@ -89,6 +93,8 @@ export interface User {
     sleeping?: boolean;
     riding?: boolean;
     pet?: boolean;
+    /** Up the acorn tree; the server's record of the climb (kept off the stored profile). */
+    climb?: ClimbTrack;
     autoWorking?: boolean;
   };
 }
@@ -219,6 +225,7 @@ export function worldState(space: Space, now: number): WorldState {
     slot: p.slot,
     name: p.name,
     roof: p.roof,
+    ...(p.homeStyle && { homeStyle: p.homeStyle }),
     decor: p.decor,
     potted: p.potted,
     busy: isBusy(p, now),
@@ -249,6 +256,7 @@ export function presence(user: User, now: number): Presence {
     if (player.sleeping) base.sleeping = true;
     if (player.riding) base.riding = true;
     if (player.pet) base.pet = true;
+    if (player.climb) base.climb = { x: player.climb.x, y: player.climb.y };
   }
   return base;
 }
@@ -286,6 +294,7 @@ export function setDoor(user: User, { arrival }: Walkable = legacyWalkable): voi
   user.player.y = spot.y;
   delete user.player.sleeping;
   delete user.player.riding;
+  delete user.player.climb;
 }
 
 function inRange(user: User, spot: Point, radius: number): boolean {
@@ -518,6 +527,7 @@ export function applyAction(
         user.player.autoWorking = true;
         delete user.player.sleeping;
         delete user.player.riding;
+        delete user.player.climb;
         delete user.player.x;
         delete user.player.y;
         mark('', false, true);
@@ -638,6 +648,30 @@ export function applyAction(
         const after = [profile.kind, profile.color, profile.accessory, profile.roof, profile.decor];
         const changed = after.some((v, i) => v !== before[i]);
         mark('꾸미기를 저장했어요.', changed, changed);
+        break;
+      }
+      case 'climb-start':
+        if (!inRange(user, CLIMB_NPC, CLIMB_REACH)) {
+          message = '다람이 옆에 서면 나무에 오를 수 있어요.';
+          break;
+        }
+        profile.fishing = null;
+        delete user.player.riding;
+        user.player.climb = startClimbTrack(now);
+        mark('', false, true);
+        break;
+      case 'climb-finish': {
+        const refusal = climbRefusal(user.player.climb, now);
+        delete user.player.climb;
+        refreshPresence = true;
+        if (refusal) {
+          message = refusal;
+          break;
+        }
+        profile.coins += CLIMB_REWARD;
+        const gain = award(profile, 'climb', now);
+        const level = gain.levelUp ? ` 레벨 ${gain.levelUp}이 됐어요!` : '';
+        mark(`황금 도토리에 닿았어요! ${CLIMB_REWARD}코인과 경험치 ${gain.xp}을 받았어요.${level}`, false, true, true);
         break;
       }
       case 'wave':

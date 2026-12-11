@@ -1,11 +1,13 @@
 // Wire format for the `/village` WebSocket. The server validates every inbound
 // message with these schemas; the client imports the inferred types.
+
 import { z } from 'zod';
 import { AVATAR_COLOR_PATTERN } from './avatar';
 import { carrySchema } from './carry';
 import { ACTION_ID_PATTERN, PLAYABLE_DECKOS } from './content';
 import type { Catches, Fishing } from './fishing';
 import type { GroundState } from './gardening';
+import { HOME_STYLES, type HomeStyle } from './house-style';
 import { type MailResponse, mailOpen, mailSend } from './mail';
 import { type MapRecipe, mapRecipeSchema } from './map-recipe';
 import type { Pocket } from './pocket';
@@ -16,6 +18,8 @@ export const moveFields = z.object({
   sleeping: z.boolean().optional(),
   riding: z.boolean().optional(),
   pet: z.boolean().optional(),
+  /** Spot on the acorn tree (tile units, y up) while climbing in a shared village. */
+  climb: z.object({ x: z.number(), y: z.number() }).optional(),
 });
 
 export const jumpMessage = z.object({
@@ -33,6 +37,7 @@ export const joinSchema = z.object({
   session: z.string().optional(),
   kind: z.enum(PLAYABLE_DECKOS).optional(),
   color: z.string().regex(AVATAR_COLOR_PATTERN).optional(),
+  homeStyle: z.enum(HOME_STYLES).optional(),
   create: z.boolean().optional(),
   title: z.string().optional(),
   resume: z.boolean().optional(),
@@ -119,6 +124,7 @@ export interface SelfState {
 }
 
 export interface HomeView {
+  homeStyle?: HomeStyle;
   slot: number;
   name: string;
   roof: string;
@@ -148,6 +154,8 @@ export interface Presence {
   riding?: boolean;
   /** A baby chameleon on the Decko's head (only for a resident who owns one). */
   pet?: boolean;
+  /** Climbing the acorn tree: the spot on the tree, so others see the climber there. */
+  climb?: { x: number; y: number };
   autoWorking?: boolean;
   accessory: string;
   roof: string;

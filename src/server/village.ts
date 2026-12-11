@@ -1,9 +1,11 @@
 // One Durable Object per room code. It owns the village state, settles every
 // rule, and relays positions and chat between the sockets joined to it.
+
 import { DurableObject } from 'cloudflare:workers';
 import { z } from 'zod';
 import { avatarColor } from '../shared/avatar';
 import { carrySchema } from '../shared/carry';
+import { followClimb, validClimbSpot } from '../shared/climb';
 import {
   CHAT_COOLDOWN_MS,
   CHAT_MAX_LENGTH,
@@ -24,6 +26,7 @@ import { createElevationMovement, elevationOf } from '../shared/elevation-moveme
 import { applyElevationMove } from '../shared/elevation-traversal';
 import { cellAt } from '../shared/grid';
 import { viewGrowth } from '../shared/growth';
+import { DEFAULT_HOME_STYLE, readHomeStyle } from '../shared/house-style';
 import { INCOME_MINUTE_MS } from '../shared/income';
 import { legacyLayout, loadLayout } from '../shared/layout';
 import { mailOpen, mailSend } from '../shared/mail';
@@ -316,6 +319,8 @@ export class VillageSpace extends DurableObject<VillageEnv> {
       if (typeof input.kind === 'string' && PLAYABLE_DECKOS.some((kind) => kind === input.kind))
         profile.kind = input.kind;
       profile.color = avatarColor(input.color, profile.kind);
+      // Only first admission assigns a style. Missing legacy data must remain absent on resume.
+      profile.homeStyle = readHomeStyle(input.homeStyle) ?? DEFAULT_HOME_STYLE;
       if (accountOnly && google) profile.account = google;
     }
     this.admit(ws, attachment, space, profile, { first, token: accountOnly ? null : first ? fresh : candidate });
@@ -764,6 +769,11 @@ export class VillageSpace extends DurableObject<VillageEnv> {
       const riding = !!move.data.riding && user.profile.pocket.carts > 0;
       // Likewise the chameleon on the head.
       const pet = !!move.data.pet && user.profile.pocket.chameleons > 0;
+      // A spot on the tree counts only for a climb the server let start, and stays on the tree.
+      const spot = move.data.climb;
+      const climbing = !!player.climb && !!spot && validClimbSpot(spot.x, spot.y);
+      const cx = climbing ? Math.round(spot.x * 100) / 100 : 0;
+      const cy = climbing ? Math.round(spot.y * 100) / 100 : 0;
       if (
         !validPosition(rawX, villageMap.bounds.x, villageMap.width) ||
         !validPosition(rawY, villageMap.bounds.y, villageMap.bounds.y + villageMap.bounds.h)
@@ -795,7 +805,9 @@ export class VillageSpace extends DurableObject<VillageEnv> {
           player.y === y &&
           !!player.sleeping === sleeping &&
           !!player.riding === riding &&
-          !!player.pet === pet)
+          !!player.pet === pet &&
+          climbing === !!player.climb &&
+          (!climbing || (player.climb!.x === cx && player.climb!.y === cy)))
       )
         return;
       player.x = x;
@@ -805,6 +817,8 @@ export class VillageSpace extends DurableObject<VillageEnv> {
       else delete player.riding;
       if (pet) player.pet = true;
       else delete player.pet;
+      if (climbing) followClimb(player.climb!, cx, cy, time);
+      else delete player.climb;
       ws.serializeAttachment(attachment);
       this.share({ type: 'presence', ...presence(user, time) }, ws);
       return;

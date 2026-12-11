@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SignJWT } from 'jose';
 import type { AccountState } from '../../src/shared/account';
+import { CLIMB_NPC } from '../../src/shared/climb';
 import { GROW_MS, MAX_PLAYERS } from '../../src/shared/content';
 import { farmWeather } from '../../src/shared/farm-weather';
 import { CROP_IDS, CROPS } from '../../src/shared/farming';
@@ -144,7 +145,7 @@ interface Welcome extends Inbox {
     title: string;
     plots: number[];
     ground: GroundState;
-    homes: { slot: number; name: string; roof: string; decor: string; potted: boolean }[];
+    homes: { slot: number; name: string; roof: string; decor: string; potted: boolean; homeStyle?: string }[];
   };
   messages: { text: string }[];
 }
@@ -156,7 +157,13 @@ function connect(
   kind?: string,
   create = false,
   title?: string,
-  options: { cookie?: string; account?: boolean; resume?: boolean; extraHeaders?: Record<string, string> } = {},
+  options: {
+    cookie?: string;
+    account?: boolean;
+    resume?: boolean;
+    extraHeaders?: Record<string, string>;
+    homeStyle?: unknown;
+  } = {},
 ) {
   // Bun's WebSocket accepts a headers option (the DOM type only lists subprotocols).
   const ws = new WebSocket(`${origin.replace(/^http/, 'ws')}/village?room=${encodeURIComponent(room)}`, {
@@ -181,7 +188,18 @@ function connect(
     }
   };
   ws.addEventListener('open', () =>
-    send({ type: 'join', room, name, token, kind, create, title, account: options.account, resume: options.resume }),
+    send({
+      type: 'join',
+      room,
+      name,
+      token,
+      kind,
+      create,
+      title,
+      account: options.account,
+      resume: options.resume,
+      homeStyle: options.homeStyle,
+    }),
   );
   return {
     ws,
@@ -602,6 +620,27 @@ test('idle presence and automatic work are live-only; entering requires the play
   a.send({ type: 'move', x: 606, y: 451, pet: true });
   const bareHead = await b.get('presence', (m) => m.id === A.id && m.x === 606);
   expect(Object.hasOwn(bareHead, 'pet')).toBe(false);
+  // A spot on the acorn tree is dropped until the server lets the climb start by the squirrel.
+  a.send({ type: 'move', x: 608, y: 451, climb: { x: 3, y: 2 } });
+  const ground = await b.get('presence', (m) => m.id === A.id && m.x === 608);
+  expect(Object.hasOwn(ground, 'climb')).toBe(false);
+  expect((await a.action('far-climb', 'climb-start')).ok).toBe(false);
+  const foot = { x: CLIMB_NPC.x, y: CLIMB_NPC.y + 14 };
+  a.move(foot.x, foot.y);
+  await b.get('presence', (m) => m.id === A.id && m.x === foot.x);
+  expect((await a.action('climb', 'climb-start')).ok).toBe(true);
+  a.send({ type: 'move', ...foot, climb: { x: 2.5, y: 1.6 } });
+  const up = await b.get<{ id: string; climb?: { x: number; y: number } }>(
+    'presence',
+    (m) => m.id === A.id && m.climb?.y === 1.6,
+  );
+  expect(up.climb).toEqual({ x: 2.5, y: 1.6 });
+  // Leaving early pays nothing and brings the Decko back to the path for everyone.
+  const early = await a.action('early', 'climb-finish');
+  expect(early.ok).toBe(false);
+  expect(early.self.coins).toBe(A.self.coins);
+  const down = await b.get('presence', (m) => m.id === A.id && !m.climb && m.x === foot.x);
+  expect(Object.hasOwn(down, 'climb')).toBe(false);
   expect((await a.action('far', 'auto-work-start')).ok).toBe(false);
   a.move(448, 435);
   const entered = await a.action('work', 'auto-work-start');
@@ -657,7 +696,8 @@ test('a connected resident earns a coin a minute and grows from walking, without
 
 afterAll(async () => {
   await stop();
-  await rm(tmp, { recursive: true, force: true });
+  // workerd can still be releasing SQLite handles just after Wrangler exits on Windows.
+  await rm(tmp, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
 });
 
 test('house mail is private, idempotent, and survives an offline recipient and restart', async () => {
@@ -1059,3 +1099,37 @@ test('outdoor buys and edits replay once, replicate, and preserve ownership afte
   expect((await newHost.action('basket-absent', 'tend', lift)).ok).toBe(false);
   expect(b.self.pocket.outdoor).toBeUndefined();
 }, 60_000);
+
+test('starter house designs stay attached to individual residents through a SQLite restart', async () => {
+  await start();
+  const room = randomUUID().replaceAll('-', '');
+  const owner = connect(room, '첫 주민', null, undefined, true, '함께 사는 마을', { homeStyle: 'shed' });
+  const first = await owner.get<Welcome>('welcome');
+  const guest = connect(room, '둘째 주민', null, undefined, false, undefined, { homeStyle: 'porch' });
+  const second = await guest.get<Welcome>('welcome');
+  expect(second.world.homes.map(({ slot, homeStyle }) => [slot, homeStyle])).toEqual([
+    [0, 'shed'],
+    [1, 'porch'],
+  ]);
+  const unselected = connect(room, '새 기본집 주민', null);
+  const third = await unselected.get<Welcome>('welcome');
+  expect(third.world.homes[2]?.homeStyle).toBe('gable');
+  const invalid = connect(room, '처음 온 주민', null, undefined, false, undefined, { homeStyle: 'unknown-roof' });
+  const fourth = await invalid.get<Welcome>('welcome');
+  expect(fourth.world.homes[3]?.homeStyle).toBe('gable');
+  await stop();
+  await start();
+  const returned = connect(room, '첫 주민', first.token, undefined, false, undefined, {
+    resume: true,
+    homeStyle: 'split',
+  });
+  const saved = await returned.get<Welcome>('welcome');
+  expect(saved.slot).toBe(first.slot);
+  expect(saved.world.homes.map(({ slot, homeStyle }) => [slot, homeStyle])).toEqual([
+    [0, 'shed'],
+    [1, 'porch'],
+    [2, 'gable'],
+    [3, 'gable'],
+  ]);
+  expect(saved.world.homes.every(({ roof }) => roof === 'original')).toBe(true);
+}, 45_000);

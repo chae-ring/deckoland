@@ -87,6 +87,7 @@ if (!__IOS_SOLO__ && new URLSearchParams(location.search).has('test')) {
         slot: game.slot,
         activeRoom: game.activeRoom,
         visibleHomes: scene?.visibleHomes() ?? [],
+        visibleHomeTextures: scene?.visibleHomeTextures() ?? [],
         owner: game.owner,
         netStatus: game.netStatus,
         route: game.route.length,
@@ -114,7 +115,7 @@ if (!__IOS_SOLO__ && new URLSearchParams(location.search).has('test')) {
           mode,
           visible,
         })),
-        peers: [...game.peers.values()].map(({ id, name, x, y, busy, sleeping, riding, pet, autoWorking }) => ({
+        peers: [...game.peers.values()].map(({ id, name, x, y, busy, sleeping, riding, pet, climb, autoWorking }) => ({
           id,
           name,
           x,
@@ -123,6 +124,7 @@ if (!__IOS_SOLO__ && new URLSearchParams(location.search).has('test')) {
           sleeping,
           riding,
           pet,
+          climb,
           autoWorking,
         })),
         cam: scene ? { ...scene.view.cam } : null,
