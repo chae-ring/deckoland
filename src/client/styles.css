@@ -2667,3 +2667,10 @@ html.app:not(.desktop) #stage {
   border-radius: 18px;
   box-shadow: 0 18px 60px #0008;
 }
+
+/* Tall screens: keep the start hint off the very bottom edge. */
+@media (max-aspect-ratio: 1 / 1) {
+  .title-actions {
+    padding-bottom: 12vh;
+  }
+}
