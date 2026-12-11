@@ -290,7 +290,7 @@ export class Game {
     this.resourceSwing = undefined;
   }
 
-  openSolo(id: string, title: string, identity?: Identity, island?: MapRecipe): boolean {
+  openSolo(id: string, title: string, identity?: Identity & { accessory?: string }, island?: MapRecipe): boolean {
     const { ground, plots, pocket, messages, map, ...other } = loadObject(soloKey(id));
     const loaded = groundSchema.safeParse(ground);
     const savedPocket = pocketSchema.safeParse(pocket);

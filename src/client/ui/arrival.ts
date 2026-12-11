@@ -7,9 +7,9 @@ import type { Game } from '../app';
 import { connect, type NetHooks } from '../net';
 import { canUsePasskeys } from '../passkeys';
 import type { PropsPainter } from '../render/props';
-import { type Identity, LEGACY_SOLO, newWorldId } from '../world-library';
+import { type Identity, LEGACY_SOLO, newWorldId, type SavedWorld } from '../world-library';
 import { deckoColor } from './decko-color';
-import { buttonEl, el, inputEl } from './dom';
+import { buttonEl, canvasEl, el, inputEl } from './dom';
 import { paintTerrainPreview } from './terrain-preview';
 import { mountTitleArt } from './title-art';
 
@@ -66,12 +66,35 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
   let firstRun = false;
   let terrainsDrawn = false;
   const STEP_NAMES = ['', '마을 이름', '땅 고르기', '캐릭터 고르기'];
+  const ACCESSORY_NAMES: Array<[string, string]> = [
+    ['none', '없음'],
+    ['leaf', '새싹'],
+    ['flower', '꽃'],
+    ['glasses', '안경'],
+  ];
+
+  function accessory(): string {
+    return ticket.querySelector<HTMLInputElement>('input[name="arrival-accessory"]:checked')?.value ?? 'none';
+  }
 
   function repaint(): void {
     for (const option of options.querySelectorAll<HTMLInputElement>('input')) {
       const portrait = option.parentElement?.querySelector('canvas');
       if (portrait) painter.portrait(portrait, option.value, 'none', dye.value);
     }
+    // The big preview shows exactly what will walk around the village.
+    const kind = options.querySelector<HTMLInputElement>('input:checked')?.value ?? 'red';
+    painter.portrait(canvasEl('sp-hero'), kind, accessory(), dye.value);
+  }
+
+  function paintTerrainBig(): void {
+    const index = Math.max(
+      0,
+      [...el('arrival-terrains').querySelectorAll<HTMLInputElement>('input')].findIndex((input) => input.checked),
+    );
+    const preset = TERRAIN_PRESETS[index]!;
+    paintTerrainPreview(canvasEl('sp-terrain'), preset.seed);
+    el('sp-terrain-name').textContent = preset.name;
   }
 
   function setBusy(value: boolean, message = ''): void {
@@ -98,6 +121,10 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     if (location.hash.startsWith('#space=')) history.replaceState(null, '', `${location.pathname}${location.search}`);
     code.value = '';
     ticket.close();
+    ticket.classList.remove('setup');
+    const intro = el('title');
+    intro.hidden = true;
+    intro.classList.remove('setup-mode', 'leaving');
     enterWorld();
   }
 
@@ -230,6 +257,8 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
 
   function showLibrary(focus?: HTMLElement): void {
     firstRun = false;
+    ticket.classList.remove('setup');
+    delete ticket.dataset.step;
     buttonEl('arrival-back').hidden = false;
     arriveByBoat = false;
     task = null;
@@ -268,12 +297,16 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     const go = (): void => {
       if (started) return;
       started = true;
-      screen.classList.add('leaving');
       const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      // A first-time player stays on the same snowy meadow while the logo and house fade out.
+      const stays = !mineEntry();
+      screen.classList.add(stays ? 'setup-mode' : 'leaving');
       setTimeout(
         () => {
-          screen.hidden = true;
-          screen.classList.remove('leaving');
+          if (!stays) {
+            screen.hidden = true;
+            screen.classList.remove('leaving');
+          }
           enterOwnVillage();
         },
         calm ? 0 : 450,
@@ -286,10 +319,12 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
   }
 
   /** Last stop for returning players, a new solo village for first-time ones; the village list stays in the menu. */
+  function mineEntry(): SavedWorld | undefined {
+    return game.library.entries().find((entry) => entry.mode === 'solo' || (entry.founder === true && !!entry.token));
+  }
+
   function enterOwnVillage(): void {
-    const mine = game.library
-      .entries()
-      .find((entry) => entry.mode === 'solo' || (entry.founder === true && !!entry.token));
+    const mine = mineEntry();
     if (mine?.mode === 'solo') {
       const saved = game.openSolo(mine.id, mine.title);
       enterNow();
@@ -324,6 +359,7 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
       canvases.push(canvas);
       label.append(radio, canvas, preset.name);
       picker.append(label);
+      radio.addEventListener('change', paintTerrainBig);
     }
     // One island per frame, so opening the step never stalls.
     canvases.forEach((canvas, i) => {
@@ -334,6 +370,8 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
   /** 0 shows the whole form at once; 1 to 3 walk through name, land and character. */
   function showStep(next: number): void {
     step = next;
+    ticket.dataset.step = String(next);
+    ticket.classList.toggle('setup', firstRun && next > 0);
     for (const part of form.querySelectorAll<HTMLElement>('[data-step]')) {
       part.hidden = next ? Number(part.dataset.step) !== next : part.id === 'terrain-field';
     }
@@ -347,9 +385,12 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     back.hidden = firstRun && next <= 1;
     if (next === 2) {
       drawTerrains();
+      paintTerrainBig();
       form.querySelector<HTMLInputElement>('input[name="arrival-terrain"]:checked')?.focus();
-    } else if (next === 3) name.focus();
-    else if (next === 1) title.focus();
+    } else if (next === 3) {
+      repaint();
+      name.focus();
+    } else if (next === 1) title.focus();
   }
 
   function configure(next: Task, wizard = false): void {
@@ -370,6 +411,8 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     name.value = identity?.name ?? '';
     name.setCustomValidity('');
     dye.reset(avatarColor(identity?.color, identity?.kind ?? 'red'));
+    const plain = ticket.querySelector<HTMLInputElement>('input[name="arrival-accessory"][value="none"]');
+    if (plain) plain.checked = true;
     const radios = [...options.querySelectorAll<HTMLInputElement>('input')];
     (radios.find((option) => option.value === identity?.kind) ?? radios[0])!.checked = true;
     repaint();
@@ -447,7 +490,12 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     game.library.rememberIdentity(identity);
     if (task.mode === 'solo') {
       const seed = form.querySelector<HTMLInputElement>('input[name="arrival-terrain"]:checked')?.value;
-      const saved = game.openSolo(newWorldId(), worldName, identity, step && seed ? { version: 3, seed } : undefined);
+      const saved = game.openSolo(
+        newWorldId(),
+        worldName,
+        { ...identity, accessory: accessory() },
+        step && seed ? { version: 3, seed } : undefined,
+      );
       finish();
       if (!saved) game.notice('이 브라우저에 월드를 저장하지 못했어요.');
     } else if (task.mode === 'shared') join(newWorldId(), identity, worldName, account.signedIn);
@@ -510,6 +558,18 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
         portrait.setAttribute('aria-hidden', 'true');
         label.append(radio, portrait, SHAPE_NAMES[kind]!);
         options.append(label);
+      }
+      options.addEventListener('change', repaint);
+      for (const [value, label] of ACCESSORY_NAMES) {
+        const chip = document.createElement('label');
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'arrival-accessory';
+        radio.value = value;
+        radio.checked = value === 'none';
+        radio.addEventListener('change', repaint);
+        chip.append(radio, label);
+        el('arrival-accessories').append(chip);
       }
       if (__BUILD_TARGET__ === 'solo') el('worlds-shared-section').hidden = true;
       const invited = __BUILD_TARGET__ === 'web' ? inviteCode(location.href) : '';

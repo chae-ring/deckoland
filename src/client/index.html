@@ -102,6 +102,10 @@
       </section>
 
       <dialog id="arrival" aria-labelledby="arrival-title">
+        <div id="setup-preview" class="setup-preview" aria-hidden="true">
+          <figure class="sp sp-terrain"><canvas id="sp-terrain" width="640" height="364"></canvas><figcaption id="sp-terrain-name"></figcaption></figure>
+          <div class="sp sp-hero"><canvas id="sp-hero" width="480" height="344"></canvas></div>
+        </div>
         <div class="arrival-title-art" aria-hidden="true">
           <svg viewBox="0 0 80 43" width="67" height="36"><path d="M3 32c10-4 16 4 25 0s16-4 25 0 15 3 24 0M17 40c6-3 12 3 18 0m14 0c6-3 12 3 18 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M24 28c-3-5 0-11 6-13 2-8 8-11 13-9 6 1 8 7 13 7 4 0 7-4 5-8 8 7 3 15-5 15v8z" fill="currentColor"/><path d="M32 21v1m12-1v1" stroke="#314238" stroke-width="3" stroke-linecap="round"/></svg>
           <span>DECKOLAND</span>
@@ -154,6 +158,10 @@
                 <div class="avatar-options" id="arrival-avatars"></div>
               </fieldset>
               <div id="arrival-color"></div>
+              <fieldset class="join-avatars">
+                <legend>꾸미기</legend>
+                <div class="chip-options" id="arrival-accessories"></div>
+              </fieldset>
             </div>
             <button type="button" class="hudbtn green" id="wizard-next" hidden>다음</button>
             <button class="hudbtn green" id="world-submit">마을 만들기</button>

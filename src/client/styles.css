@@ -2360,6 +2360,25 @@ input[type="checkbox"] {
     transform: scale(1.06);
   }
 }
+/* First-time players keep the snowy meadow; only the logo and house leave. */
+.title-screen.setup-mode :is(.title-house, .title-side) {
+  pointer-events: none;
+  animation: title-away 0.45s ease both;
+}
+@keyframes title-away {
+  to {
+    opacity: 0;
+    transform: translateY(3%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-screen.setup-mode :is(.title-house, .title-side) {
+    display: none;
+  }
+}
+.low-motion .title-screen.setup-mode :is(.title-house, .title-side) {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .title-screen *,
   .title-screen::before {
@@ -2399,4 +2418,172 @@ input[type="checkbox"] {
 .avatar-options.terrain-options canvas {
   max-width: none;
   border-radius: 9px;
+}
+
+/* Setting up the first village: the form glides from the middle to the right, previews appear on the left. */
+.chip-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip-options label {
+  position: relative;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chip-options label:has(:checked) {
+  background: #dfe7d5;
+  border-color: #607760;
+}
+.chip-options label:has(:focus-visible) {
+  outline: 2px solid #567260;
+  outline-offset: 2px;
+}
+.chip-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.setup-preview {
+  display: none;
+}
+#arrival.setup::backdrop {
+  background: transparent;
+}
+#arrival.setup[open] {
+  display: block;
+  padding: 0;
+}
+#arrival.setup .arrival-title-art {
+  display: none;
+}
+#arrival.setup .arrival-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(92vw, 400px);
+  max-height: min(94vh, 100%);
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  transition: left 0.7s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+#arrival.setup:not([data-step="1"]) .arrival-content {
+  left: 75%;
+}
+#arrival.setup .setup-preview {
+  display: block;
+  position: absolute;
+  left: 26%;
+  top: 50%;
+  width: min(44vw, 560px, 84vh);
+  aspect-ratio: 16 / 10;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.sp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  opacity: 0;
+  transform: translate(-50%, -46%) scale(0.92);
+  transition:
+    opacity 0.5s ease 0.35s,
+    transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 0.35s;
+}
+.sp canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sp-terrain {
+  width: 100%;
+  padding: 10px 10px 0;
+  border: 5px solid #fffdf6;
+  border-radius: 24px;
+  background: #f8efd8;
+  box-shadow:
+    0 8px 0 #bcd2e3,
+    0 18px 30px #1c2a3a40;
+  color: var(--ink);
+}
+.sp-terrain canvas {
+  border-radius: 14px;
+}
+.sp-terrain figcaption {
+  padding: 8px 0 10px;
+  font-size: clamp(15px, 2.2vw, 20px);
+  font-weight: 850;
+  text-align: center;
+}
+.sp-hero {
+  width: 74%;
+}
+.sp-hero::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 5%;
+  height: 16%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 7px #dcebf5,
+    0 10px 24px #1c2a3a30;
+}
+.sp-hero canvas {
+  position: relative;
+  animation: sp-bob 2.4s ease-in-out infinite;
+}
+#arrival[data-step="2"] .sp-terrain,
+#arrival[data-step="3"] .sp-hero {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+@keyframes sp-bob {
+  50% {
+    transform: translateY(-2.5%);
+  }
+}
+#arrival.setup .terrain-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+#arrival.setup .terrain-options label {
+  padding: 3px 3px 5px;
+  font-size: 12px;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  #arrival.setup .setup-preview {
+    left: 50%;
+    top: 24%;
+    width: min(84vw, 40vh * 1.6);
+  }
+  #arrival.setup:not([data-step="1"]) .arrival-content {
+    left: 50%;
+    top: auto;
+    bottom: calc(var(--edge-bottom) / 2);
+    max-height: 52vh;
+    transform: translate(-50%, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #arrival.setup .arrival-content,
+  .sp,
+  .sp-hero canvas {
+    transition: none;
+    animation: none;
+  }
+}
+.low-motion .sp-hero canvas {
+  animation: none;
 }
