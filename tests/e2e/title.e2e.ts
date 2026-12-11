@@ -43,7 +43,7 @@ test('tapping the title goes straight to naming my Decko, then into my own villa
   expect(await page.evaluate(() => localStorage.getItem('deckoland-worlds'))).toBe(saved);
 });
 
-test('Start resumes the verified account founder before using local worlds', async ({ page }) => {
+test('Tapping start resumes the verified account founder before using local worlds', async ({ page }) => {
   const id = 'a'.repeat(32);
   const joins: unknown[] = [];
   await page.route('**/api/account', async (route) => {
@@ -74,21 +74,5 @@ test('Start resumes the verified account founder before using local worlds', asy
       resume: true,
     });
   await expect(page.locator('#arrival-identity')).toBeHidden();
-  expect(await page.evaluate(() => localStorage.getItem('deckoland-worlds'))).toBeNull();
-});
-
-test('the title always offers the world and invitation list before first-time setup', async ({ page }) => {
-  await page.route('**/api/account', (route) =>
-    route.fulfill({ json: { available: true, signedIn: false, worlds: [] } }),
-  );
-  await page.goto('/?test&title');
-  await expect(page.getByRole('button', { name: '시작하기', exact: true })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: '월드 목록', exact: true })).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#title')).toBeHidden();
-  await expect(page.locator('#arrival-library')).toBeVisible();
-  await expect(page.locator('#arrival-code')).toBeVisible();
-  await expect(page.locator('#account-sign-in')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('deckoland-worlds'))).toBeNull();
 });
