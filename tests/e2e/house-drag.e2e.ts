@@ -78,3 +78,18 @@ test('shared residents can rename themselves in the house and receive the server
   await page.locator('#appSettingsButton').click();
   await expect(page.locator('#appName')).toHaveValue('공유 몽글이');
 });
+
+test('the village menu title renames the village in place', async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 640 });
+  await page.goto('/?test&app');
+  await page.waitForFunction(() => window.deckoTest);
+  await page.evaluate(() => window.deckoTest.act('home'));
+  await page.waitForTimeout(2000);
+  await page.locator('#app-village').click();
+  await page.locator('#menuToggle').click();
+  await page.locator('#currentWorld').click();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('포근한 마을');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#currentWorld')).toHaveText('포근한 마을');
+});
