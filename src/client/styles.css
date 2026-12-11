@@ -2771,3 +2771,8 @@ html.app:not(.desktop) #stage {
 html.app #stage:not(.app-excursion):not(:has(#focusRoom:not([hidden]))) .hud {
   visibility: hidden;
 }
+
+/* 앱 창: 타이틀에는 화면을 누르면 시작하는 것만 남기고 월드 목록 버튼은 숨긴다. */
+html.app #title-worlds {
+  display: none;
+}
