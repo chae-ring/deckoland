@@ -54,3 +54,52 @@ test('the title screen starts the game straight in my own village, and returning
   await expect(page.locator('.hud')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('deckoland-worlds'))).toBe(saved);
 });
+
+test('Start resumes the verified account founder before using local worlds', async ({ page }) => {
+  const id = 'a'.repeat(32);
+  const joins: unknown[] = [];
+  await page.route('**/api/account', async (route) => {
+    await route.fulfill({
+      json: {
+        available: true,
+        signedIn: true,
+        worlds: [
+          { id: 'b'.repeat(32), title: '이웃 마을', name: '새싹', founder: false },
+          { id, title: '솔숲', name: '새싹', founder: true },
+        ],
+      },
+    });
+  });
+  await page.routeWebSocket(`**/village?room=${id}`, (socket) => {
+    socket.onMessage((message) => joins.push(JSON.parse(String(message))));
+  });
+  await page.goto('/?test&title');
+  await page.getByRole('button', { name: '시작하기', exact: true }).click();
+  await expect
+    .poll(() => joins[0])
+    .toMatchObject({
+      type: 'join',
+      room: id,
+      name: '새싹',
+      create: false,
+      account: true,
+      resume: true,
+    });
+  await expect(page.locator('#arrival-identity')).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem('deckoland-worlds'))).toBeNull();
+});
+
+test('the title always offers the world and invitation list before first-time setup', async ({ page }) => {
+  await page.route('**/api/account', (route) =>
+    route.fulfill({ json: { available: true, signedIn: false, worlds: [] } }),
+  );
+  await page.goto('/?test&title');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: '월드 목록', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#title')).toBeHidden();
+  await expect(page.locator('#arrival-library')).toBeVisible();
+  await expect(page.locator('#arrival-code')).toBeVisible();
+  await expect(page.locator('#account-sign-in')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('deckoland-worlds'))).toBeNull();
+});

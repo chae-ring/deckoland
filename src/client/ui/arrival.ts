@@ -1,4 +1,4 @@
-import type { AccountState } from '../../shared/account';
+import type { AccountState, AccountWorld } from '../../shared/account';
 import { avatarColor, SHAPE_NAMES } from '../../shared/avatar';
 import { PLAYABLE_DECKOS, ROOM_PATTERN, WORLD_TITLE_MAX_LENGTH } from '../../shared/content';
 import { TERRAIN_PRESETS } from '../../shared/terrain-presets';
@@ -122,9 +122,7 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     code.value = '';
     ticket.close();
     ticket.classList.remove('setup');
-    const intro = el('title');
-    intro.hidden = true;
-    intro.classList.remove('setup-mode', 'leaving');
+    hideTitle();
     enterWorld();
   }
 
@@ -146,7 +144,8 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     accountResume = false,
   ): void {
     retryFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    el('crossing-destination').textContent = title || game.library.shared(room)?.title || '덱코랜드';
+    el('crossing-destination').textContent =
+      title || account.worlds.find(({ id }) => id === room)?.title || game.library.shared(room)?.title || '덱코랜드';
     setBusy(true);
     content.inert = true;
     crossing.hidden = false;
@@ -232,6 +231,14 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     if (!busy && !library.hidden) drawAccount();
   }
 
+  function loadAccount(): Promise<void> | null {
+    if (__BUILD_TARGET__ !== 'web') return null;
+    pendingAccount ??= refreshAccount().finally(() => {
+      pendingAccount = null;
+    });
+    return pendingAccount;
+  }
+
   function enterInvite(room: string): boolean {
     const entry = account.worlds.find((world) => world.id === room);
     if (!entry) return false;
@@ -271,7 +278,7 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     drawLibrary();
     setBusy(false);
     if (!ticket.open) ticket.showModal();
-    if (__BUILD_TARGET__ === 'web') pendingAccount = refreshAccount();
+    void loadAccount();
     (focus && !focus.hidden
       ? focus
       : (library.querySelector<HTMLButtonElement>('.world-row') ??
@@ -285,55 +292,92 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     enterWorld();
   }
 
-  /** The first screen of the game: a logo and a start prompt, then straight into the player's own village. */
+  function hideTitle(): void {
+    const screen = el('title');
+    screen.hidden = true;
+    screen.classList.remove('setup-mode', 'leaving');
+  }
+
+  type FirstStop = { accountWorld: AccountWorld } | { localWorld: SavedWorld } | { library: true } | { newSolo: true };
+
+  function firstStop(): FirstStop {
+    const cloud = account.signedIn && account.worlds.find((world) => world.founder);
+    if (cloud) return { accountWorld: cloud };
+    const worlds = game.library.entries();
+    const ownedGuest = worlds.find((world) => world.mode === 'shared' && world.founder && world.token);
+    if (ownedGuest) return { localWorld: ownedGuest };
+    const solo = worlds.find((world) => world.mode === 'solo');
+    if (solo) return { localWorld: solo };
+    const ownedWithoutToken = worlds.find((world) => world.mode === 'shared' && world.founder);
+    if (ownedWithoutToken && canUsePasskeys()) return { localWorld: ownedWithoutToken };
+    // Signed-in players with no owned world should be able to make a shared one
+    // or visit their existing invitations rather than accidentally starting offline.
+    if (account.signedIn || worlds.length) return { library: true };
+    return { newSolo: true };
+  }
+
+  /** Continue from the title without turning a cloud-only resident into a local island owner. */
   function showTitle(): void {
     game.arriving = true;
     const screen = el('title');
     const start = buttonEl('title-start');
+    const worlds = buttonEl('title-worlds');
     screen.hidden = false;
     mountTitleArt(painter);
     start.focus({ preventScroll: true });
     let started = false;
-    const go = (): void => {
-      if (started) return;
+    const go = async (): Promise<void> => {
+      if (started || screen.hidden) return;
       started = true;
+      const ready = loadAccount();
+      if (ready) {
+        start.disabled = true;
+        start.textContent = '내 마을을 찾는 중…';
+        await ready;
+        start.disabled = false;
+        start.textContent = '시작하기';
+      }
+      if (screen.hidden || ticket.open) return;
+      const next = firstStop();
       const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      // A first-time player stays on the same snowy meadow while the logo and house fade out.
-      const stays = !mineEntry();
-      screen.classList.add(stays ? 'setup-mode' : 'leaving');
+      screen.classList.add('newSolo' in next ? 'setup-mode' : 'leaving');
       setTimeout(
         () => {
-          if (!stays) {
-            screen.hidden = true;
-            screen.classList.remove('leaving');
-          }
-          enterOwnVillage();
+          if (screen.hidden || ticket.open) return;
+          if (!('newSolo' in next)) hideTitle();
+          enterOwnVillage(next);
         },
         calm ? 0 : 450,
       );
     };
-    screen.addEventListener('click', go);
-    screen.addEventListener('keydown', (event) => {
-      if (event.key !== 'Tab') go();
+    start.onclick = () => void go();
+    worlds.onclick = () => {
+      hideTitle();
+      showLibrary();
+    };
+    screen.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element && event.target.closest('button'))) void go();
     });
   }
 
-  /** Last stop for returning players, a new solo village for first-time ones; the village list stays in the menu. */
-  function mineEntry(): SavedWorld | undefined {
-    return game.library.entries().find((entry) => entry.mode === 'solo' || (entry.founder === true && !!entry.token));
-  }
-
-  function enterOwnVillage(): void {
-    const mine = mineEntry();
-    if (mine?.mode === 'solo') {
-      const saved = game.openSolo(mine.id, mine.title);
-      enterNow();
-      if (!saved) game.notice('이 브라우저에 월드를 저장하지 못했어요.');
-    } else if (mine?.mode === 'shared') {
+  function enterOwnVillage(next: FirstStop): void {
+    if ('accountWorld' in next) {
+      const world = next.accountWorld;
       showLibrary();
-      join(mine.id, { name: mine.name });
-    } else {
-      // First time here: name the village (and pick a Decko) before walking in. There is nothing to go back to.
+      join(world.id, { name: world.name }, undefined, true, true);
+    } else if ('localWorld' in next) {
+      const world = next.localWorld;
+      if (world.mode === 'solo') {
+        const saved = game.openSolo(world.id, world.title);
+        enterNow();
+        if (!saved) game.notice('이 브라우저에 월드를 저장하지 못했어요.');
+      } else {
+        showLibrary();
+        if (world.token) join(world.id, { name: world.name });
+        else showPasskey(world.id);
+      }
+    } else if ('library' in next) showLibrary();
+    else {
       showLibrary();
       firstRun = true;
       configure({ mode: 'solo' }, true);
@@ -375,6 +419,8 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     for (const part of form.querySelectorAll<HTMLElement>('[data-step]')) {
       part.hidden = next ? Number(part.dataset.step) !== next : part.id === 'terrain-field';
     }
+    // Non-wizard shared/join forms don't submit an accessory to the server.
+    el('arrival-accessories').closest('fieldset')!.hidden = next !== 3;
     const steps = el('wizard-steps');
     steps.hidden = !next;
     steps.textContent = next ? `${next} / 3 · ${STEP_NAMES[next]}` : '';

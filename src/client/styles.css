@@ -2178,6 +2178,22 @@ input[type="checkbox"] {
 .title-side h1 span:nth-child(3n) {
   color: #7ad69a;
 }
+.title-actions {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+#title-worlds {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #b7a589;
+  border-radius: 999px;
+  background: var(--paper);
+  color: #59432e;
+  font-size: 0.9rem;
+  font-weight: 750;
+  animation: title-fade 0.5s ease 1.9s both;
+}
 #title-start {
   min-width: clamp(190px, 26vw, 300px);
   min-height: 60px;
