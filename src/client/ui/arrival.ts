@@ -316,17 +316,26 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
       if (ready) await ready;
       if (screen.hidden || ticket.open) return;
       const next = firstStop();
-      // In the app window the title just hands over to the house: no fade that shows the village behind it.
-      const calm = APP_MODE || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (!(APP_MODE && !('newSolo' in next))) screen.classList.add('newSolo' in next ? 'setup-mode' : 'leaving');
-      setTimeout(
-        () => {
+      const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const fade = calm ? 0 : 450;
+      if ('newSolo' in next) {
+        screen.classList.add('setup-mode');
+        setTimeout(() => {
           if (screen.hidden || ticket.open) return;
-          if (!('newSolo' in next)) hideTitle();
           enterOwnVillage(next);
-        },
-        calm ? 0 : 450,
-      );
+        }, fade);
+        return;
+      }
+      screen.classList.add('leaving');
+      // In the app window the house is already waiting behind the title, so it fades away into the room.
+      const handOver = (): void => {
+        if (screen.hidden || ticket.open) return;
+        if (!APP_MODE) hideTitle();
+        enterOwnVillage(next);
+        if (APP_MODE) setTimeout(hideTitle, fade);
+      };
+      if (APP_MODE) handOver();
+      else setTimeout(handOver, fade);
     };
     screen.addEventListener('click', (event) => {
       if (!(event.target instanceof Element && event.target.closest('button'))) void go();
