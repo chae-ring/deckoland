@@ -1,9 +1,11 @@
 // Client side of the shared space: connect, rejoin with the saved token, and apply server messages.
+
+import type { Carry } from '../shared/carry';
 import { INVITE_PATTERN } from '../shared/content';
 import { FISH_IDS } from '../shared/fishing';
 import { HARBOR } from '../shared/island';
 import type { MailResponse } from '../shared/mail';
-import { mapRecipeSchema } from '../shared/map-recipe';
+import { type MapRecipe, mapRecipeSchema } from '../shared/map-recipe';
 import type { ChatEntry, PasskeyMode, Presence, SelfState } from '../shared/protocol';
 import type { Point } from '../shared/village';
 import type { Game, Peer } from './app';
@@ -61,6 +63,8 @@ export function connect(
     useAccount = false,
     accountResume = false,
     arriveByBoat = false,
+    map,
+    carry,
   }: {
     resuming?: boolean;
     kind?: string;
@@ -70,6 +74,8 @@ export function connect(
     useAccount?: boolean;
     accountResume?: boolean;
     arriveByBoat?: boolean;
+    map?: MapRecipe;
+    carry?: Carry;
   } = {},
 ): void {
   if (__BUILD_TARGET__ === 'solo') {
@@ -134,6 +140,8 @@ export function connect(
         color,
         create: title !== undefined,
         title,
+        map: title !== undefined ? map : undefined,
+        carry: title !== undefined ? carry : undefined,
         token: game.accountJoined ? undefined : token,
         session: game.accountJoined ? undefined : session,
         account: game.accountJoined,

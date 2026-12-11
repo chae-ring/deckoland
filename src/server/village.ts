@@ -3,6 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { z } from 'zod';
 import { avatarColor } from '../shared/avatar';
+import { carrySchema } from '../shared/carry';
 import {
   CHAT_COOLDOWN_MS,
   CHAT_MAX_LENGTH,
@@ -26,7 +27,13 @@ import { viewGrowth } from '../shared/growth';
 import { INCOME_MINUTE_MS } from '../shared/income';
 import { legacyLayout, loadLayout } from '../shared/layout';
 import { mailOpen, mailSend } from '../shared/mail';
-import { CURRENT_ISLAND_VERSION, hasIslandFinish, newMapRecipe, upgradeMap } from '../shared/map-recipe';
+import {
+  CURRENT_ISLAND_VERSION,
+  hasIslandFinish,
+  mapRecipeSchema,
+  newMapRecipe,
+  upgradeMap,
+} from '../shared/map-recipe';
 import { allowedVillageOrigin, IOS_ORIGIN } from '../shared/mobile';
 import { keepExistingTools } from '../shared/pocket';
 import {
@@ -284,14 +291,28 @@ export class VillageSpace extends DurableObject<VillageEnv> {
     if (!profile) {
       if (!space.profiles.length) space.title = cleanText(input.title, WORLD_TITLE_MAX_LENGTH) ?? `${name}의 마을`;
       // Explicit creation of an empty space is the only time its geography can change.
-      if (!space.profiles.length && input.create === true)
-        space.map ??= newMapRecipe(this.env.KEEP_LEGACY_ISLANDS === '1' ? 1 : CURRENT_ISLAND_VERSION);
+      if (!space.profiles.length && input.create === true) {
+        // A solo island turned into a shared village keeps its terrain; anything invalid falls back to a fresh island.
+        const sent = mapRecipeSchema.safeParse(input.map);
+        space.map ??= sent.success
+          ? sent.data
+          : newMapRecipe(this.env.KEEP_LEGACY_ISLANDS === '1' ? 1 : CURRENT_ISLAND_VERSION);
+      }
       const willUpgrade =
         this.env.KEEP_LEGACY_ISLANDS !== '1' &&
         space.profiles.length > 0 &&
         !hasIslandFinish(space.map) &&
         this.allUsers(space).length === 0;
       profile = createProfile(generated, space.profiles.length, name, willUpgrade || hasIslandFinish(space.map));
+      if (first && !space.profiles.length && input.create === true) {
+        // The first resident of a village made from a solo one brings its belongings along.
+        const carried = carrySchema.safeParse(input.carry);
+        if (carried.success) {
+          const { ground, xp, affection, hunger, ...mine } = carried.data;
+          space.ground = ground;
+          Object.assign(profile, mine, { xp, affection, hunger, growthAt: time });
+        }
+      }
       if (typeof input.kind === 'string' && PLAYABLE_DECKOS.some((kind) => kind === input.kind))
         profile.kind = input.kind;
       profile.color = avatarColor(input.color, profile.kind);
