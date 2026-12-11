@@ -2377,3 +2377,26 @@ input[type="checkbox"] {
 .low-motion .title-snow {
   display: none;
 }
+
+/* New-village steps. */
+.wizard-steps {
+  margin: 0 0 2px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 750;
+}
+.terrain-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.terrain-options label {
+  min-height: 0;
+  padding: 4px 4px 7px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.avatar-options.terrain-options canvas {
+  max-width: none;
+  border-radius: 9px;
+}

@@ -104,7 +104,7 @@
       <dialog id="arrival" aria-labelledby="arrival-title">
         <div class="arrival-title-art" aria-hidden="true">
           <svg viewBox="0 0 80 43" width="67" height="36"><path d="M3 32c10-4 16 4 25 0s16-4 25 0 15 3 24 0M17 40c6-3 12 3 18 0m14 0c6-3 12 3 18 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M24 28c-3-5 0-11 6-13 2-8 8-11 13-9 6 1 8 7 13 7 4 0 7-4 5-8 8 7 3 15-5 15v8z" fill="currentColor"/><path d="M32 21v1m12-1v1" stroke="#314238" stroke-width="3" stroke-linecap="round"/></svg>
-          <span>덱코랜드</span>
+          <span>DECKOLAND</span>
         </div>
         <div class="arrival-content">
           <h1 id="arrival-title">내 월드</h1>
@@ -141,13 +141,21 @@
             <button type="button" class="textbtn" id="arrival-resume-back">← 마을 목록</button>
           </form>
           <form class="stack" id="arrival-identity" aria-describedby="arrival-status" hidden>
-            <label id="world-title-field" for="world-name">마을 이름 <input id="world-name" required autocomplete="off" /></label>
-            <label for="arrival-name">내 이름 <input id="arrival-name" maxlength="24" required autocomplete="nickname" /></label>
-            <fieldset class="join-avatars">
-              <legend>형태</legend>
-              <div class="avatar-options" id="arrival-avatars"></div>
+            <p id="wizard-steps" class="wizard-steps" aria-live="polite" hidden></p>
+            <div data-step="1"><label id="world-title-field" for="world-name">마을 이름 <input id="world-name" required autocomplete="off" placeholder="예: 포근한 마을" /></label></div>
+            <fieldset id="terrain-field" class="join-avatars" data-step="2" hidden>
+              <legend>어떤 땅에서 시작할까요?</legend>
+              <div class="avatar-options terrain-options" id="arrival-terrains"></div>
             </fieldset>
-            <div id="arrival-color"></div>
+            <div class="stack" data-step="3">
+              <label for="arrival-name">내 이름 <input id="arrival-name" maxlength="24" required autocomplete="nickname" /></label>
+              <fieldset class="join-avatars">
+                <legend>캐릭터</legend>
+                <div class="avatar-options" id="arrival-avatars"></div>
+              </fieldset>
+              <div id="arrival-color"></div>
+            </div>
+            <button type="button" class="hudbtn green" id="wizard-next" hidden>다음</button>
             <button class="hudbtn green" id="world-submit">마을 만들기</button>
             <button type="button" class="textbtn" id="arrival-back">← 마을 목록</button>
           </form>
