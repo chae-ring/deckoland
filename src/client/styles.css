@@ -3003,8 +3003,12 @@ html.app #focusRoom {
   max-width: none;
   margin: 0;
   transform: none;
-  padding: 6px;
-  border-radius: 999px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 html.app #app-village {
   display: grid;
@@ -3015,8 +3019,11 @@ html.app #app-village {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--paper-2);
+  background: var(--paper);
   color: var(--ink);
+  box-shadow:
+    0 3px 0 var(--line),
+    0 6px 14px #0002;
   cursor: pointer;
 }
 html.app #app-village svg {
