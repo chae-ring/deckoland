@@ -9,6 +9,7 @@ import type { PropsPainter } from '../render/props';
 import { type Identity, LEGACY_SOLO, newWorldId } from '../world-library';
 import { deckoColor } from './decko-color';
 import { buttonEl, el, inputEl } from './dom';
+import { mountTitleArt } from './title-art';
 
 export function inviteCode(raw: string): string {
   const value = raw.trim();
@@ -219,7 +220,6 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
   };
 
   function showLibrary(focus?: HTMLElement): void {
-    game.endShowcase();
     arriveByBoat = false;
     task = null;
     game.arriving = true;
@@ -248,21 +248,10 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
   /** The first screen of the game: a logo and a start prompt, then straight into the player's own village. */
   function showTitle(): void {
     game.arriving = true;
-    game.beginShowcase();
     const screen = el('title');
     const start = buttonEl('title-start');
     screen.hidden = false;
-    const crew = el('title-crew');
-    if (!crew.childElementCount) {
-      for (const [i, kind] of PLAYABLE_DECKOS.entries()) {
-        const portrait = document.createElement('canvas');
-        portrait.width = 240;
-        portrait.height = 172;
-        portrait.style.setProperty('--i', String(i));
-        painter.portrait(portrait, kind, 'none', avatarColor(undefined, kind));
-        crew.append(portrait);
-      }
-    }
+    mountTitleArt(painter);
     start.focus({ preventScroll: true });
     let started = false;
     const go = (): void => {
@@ -287,7 +276,6 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
 
   /** Last stop for returning players, a new solo village for first-time ones; the village list stays in the menu. */
   function enterOwnVillage(): void {
-    game.endShowcase();
     const mine = game.library
       .entries()
       .find((entry) => entry.mode === 'solo' || (entry.founder === true && !!entry.token));

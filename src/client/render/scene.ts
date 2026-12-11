@@ -1,13 +1,11 @@
 // The Phaser scene: tiled terrain, depth-sorted actors, the zoom into the home cutaway,
 // and the per-frame simulation step (movement, camera, effects). HUD lives in the DOM.
-
 import Phaser from 'phaser';
 import { HARBOR, HARBOR_BOAT } from '../../shared/island';
 import { houseMailbox } from '../../shared/mail';
 import { type Point, villageMap } from '../../shared/village';
 import type { Game } from '../app';
 import { moveAgainstObstacles } from '../movement';
-import { SHOWCASE_SECONDS, showcaseCurtain, showcaseView } from '../showcase';
 import type { Input } from '../ui/input';
 import { visibleLine } from '../world';
 import { ActorArt, actorFoot, actorTexture, avatarSize } from './actor-art';
@@ -673,16 +671,7 @@ export class VillageScene extends Phaser.Scene {
     const bump = Math.min(1, this.bumpAge / 0.17);
     this.wallLean = quiet ? 0 : this.bumpDirection * Math.sin(Math.PI * bump) * (1 - bump) * 0.067;
     const room = villageMap.rooms[game.slot] ?? villageMap.rooms[0]!;
-    let titleView = game.arriving ? game.places.plaza : undefined;
-    if (game.showcase && game.arriving && !quiet) {
-      // The title drifts up the river past a built-up village, then fades dark and starts over.
-      this.showT = (this.showT + dt) % (SHOWCASE_SECONDS + 0.4);
-      titleView = showcaseView(this.showT);
-      this.setWipe(showcaseCurtain(this.showT));
-    } else {
-      this.showT = 0;
-      this.setWipe(0);
-    }
+    const titleView = game.arriving ? game.places.plaza : undefined;
     this.cameraMotion.step(
       titleView ?? game.p,
       this.travel,
@@ -696,9 +685,8 @@ export class VillageScene extends Phaser.Scene {
     game.publish();
 
     const sky = this.client.atmosphere.tick(ms, {
-      // The title is always a plain, sunny day.
-      time: game.showcase ? 'day' : game.state.time,
-      weather: game.showcase ? 'clear' : game.state.weather,
+      time: game.state.time,
+      weather: game.state.weather,
       reducedMotion: quiet,
     });
     const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -735,15 +723,6 @@ export class VillageScene extends Phaser.Scene {
       this.boot.hidden = true;
       this.boot = null;
     }
-  }
-
-  private showT = 0;
-  private wipe = -1;
-  private setWipe(value: number): void {
-    if (Math.abs(value - this.wipe) < 0.004) return;
-    this.wipe = value;
-    const el = document.getElementById('title-wipe');
-    if (el) el.style.opacity = String(value);
   }
 
   /** Cuts a soft hole in the weather overlay so rain and snow do not fall inside the focused room. */

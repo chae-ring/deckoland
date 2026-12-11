@@ -1,6 +1,5 @@
 import { ownsTool, ownsToolForAction } from '../shared/gear';
 import { gatherKind, type Resource } from '../shared/resources';
-import { showcaseWorld } from './showcase';
 // Game state and rules that run in the browser: solo play, plus the client side of a shared space.
 // Rendering reads this object; only `net.ts` talks to the server.
 
@@ -207,8 +206,6 @@ export class Game {
   modal: ModalName | null = null;
   composing = false;
   arriving = false;
-  /** Title-screen scenery: a built-up sample village instead of any real world. */
-  showcase = false;
   activeRoom = '';
   /** Foot position in world pixels. */
   p: Point = { x: 468, y: 472 };
@@ -277,23 +274,6 @@ export class Game {
     delete this.places.mail; // Legacy map marker; mailboxes only appear when placed from the bag.
     delete this.places.bench;
     delete this.places.picnic;
-  }
-
-  beginShowcase(): void {
-    const world = showcaseWorld();
-    this.showcase = true;
-    this.worldState = world;
-    this.homeSlots = world.homes.map((home) => home.slot);
-    // Slot 0 is drawn from the player's own profile, so dress it like the others.
-    this.state = { ...this.freshState(), ground: world.ground, roof: 'original', decor: 'lamp' };
-  }
-
-  endShowcase(): void {
-    if (!this.showcase) return;
-    this.showcase = false;
-    this.worldState = null;
-    this.homeSlots = [];
-    this.state = this.freshState();
   }
 
   freshState(): Profile {
