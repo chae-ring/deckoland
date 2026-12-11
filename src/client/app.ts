@@ -37,7 +37,7 @@ import {
   treeObject,
 } from '../shared/gardening';
 import { award, beginWalk, endWalk, type Growth, loadGrowth, newGrowth } from '../shared/growth';
-import { settleIncome } from '../shared/income';
+import { retainedCareer, settleIncome } from '../shared/income';
 import { HARBOR } from '../shared/island';
 import { loadLayout } from '../shared/layout';
 import { houseMailbox, MAIL_REACH } from '../shared/mail';
@@ -99,6 +99,8 @@ export interface SoloMessage {
 
 /** The player's own profile, as saved in this browser for solo play. */
 export interface Profile extends Identity, Growth {
+  /** Historical solo data only; never used to calculate income. */
+  career?: number;
   map?: MapRecipe;
   coins: number;
   /** Legacy focus state; only old saves and the old wire format use these. */
@@ -305,7 +307,8 @@ export class Game {
 
   openSolo(id: string, title: string, identity?: Identity & { accessory?: string }, island?: MapRecipe): boolean {
     this.riding = false;
-    const { ground, plots, pocket, messages, map, ...other } = loadObject(soloKey(id));
+    const { ground, plots, pocket, messages, map, career, ...other } = loadObject(soloKey(id));
+    const historic = retainedCareer(career);
     const loaded = groundSchema.safeParse(ground);
     const savedPocket = pocketSchema.safeParse(pocket);
     const previous = mapRecipeSchema.safeParse(map).data;
@@ -325,6 +328,7 @@ export class Game {
       map: recipe,
       season: this.view.season ?? (validSeason(other.season) ? other.season : 'auto'),
       ...loadGrowth(other),
+      ...(historic !== undefined && { career: historic }),
       fishing: null,
       catches: catchesSchema.parse(other.catches),
       messages: Array.isArray(messages) ? messages.filter((m) => m?.who === '나' && typeof m.text === 'string') : [],

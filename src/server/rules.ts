@@ -36,6 +36,8 @@ export interface Receipt {
 }
 
 export interface Profile extends Growth {
+  /** Retained from old saves; never affects the current income or protocol. */
+  career?: number;
   hash: string;
   account?: string;
   slot: number;
