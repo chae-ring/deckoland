@@ -1,7 +1,6 @@
 import type { AccountState, AccountWorld } from '../../shared/account';
 import { avatarColor, SHAPE_NAMES } from '../../shared/avatar';
 import { PLAYABLE_DECKOS, ROOM_PATTERN, WORLD_TITLE_MAX_LENGTH } from '../../shared/content';
-import { TERRAIN_PRESETS } from '../../shared/terrain-presets';
 import { googleSignIn, offlineAccount, readAccount } from '../account';
 import type { Game } from '../app';
 import { connect, type NetHooks } from '../net';
@@ -10,7 +9,6 @@ import type { PropsPainter } from '../render/props';
 import { type Identity, LEGACY_SOLO, newWorldId, type SavedWorld } from '../world-library';
 import { deckoColor } from './decko-color';
 import { buttonEl, canvasEl, el, inputEl } from './dom';
-import { paintTerrainPreview } from './terrain-preview';
 import { mountTitleArt } from './title-art';
 
 export function inviteCode(raw: string): string {
@@ -61,11 +59,8 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
   let account: AccountState = offlineAccount;
   let accountRequest = 0;
   let pendingAccount: Promise<void> | null = null;
-  // First-time setup runs as three short steps: village name, land, character.
-  let step = 0;
+  // First-time setup is one small screen: your Decko's name and colour.
   let firstRun = false;
-  let terrainsDrawn = false;
-  const STEP_NAMES = ['', '마을 이름', '땅 고르기', '캐릭터 고르기'];
   const ACCESSORY_NAMES: Array<[string, string]> = [
     ['none', '없음'],
     ['leaf', '새싹'],
@@ -85,16 +80,6 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     // The big preview shows exactly what will walk around the village.
     const kind = options.querySelector<HTMLInputElement>('input:checked')?.value ?? 'red';
     painter.portrait(canvasEl('sp-hero'), kind, accessory(), dye.value);
-  }
-
-  function paintTerrainBig(): void {
-    const index = Math.max(
-      0,
-      [...el('arrival-terrains').querySelectorAll<HTMLInputElement>('input')].findIndex((input) => input.checked),
-    );
-    const preset = TERRAIN_PRESETS[index]!;
-    paintTerrainPreview(canvasEl('sp-terrain'), preset.seed);
-    el('sp-terrain-name').textContent = preset.name;
   }
 
   function setBusy(value: boolean, message = ''): void {
@@ -264,8 +249,7 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
 
   function showLibrary(focus?: HTMLElement): void {
     firstRun = false;
-    ticket.classList.remove('setup');
-    delete ticket.dataset.step;
+    ticket.classList.remove('setup', 'simple');
     buttonEl('arrival-back').hidden = false;
     arriveByBoat = false;
     task = null;
@@ -320,23 +304,16 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
   function showTitle(): void {
     game.arriving = true;
     const screen = el('title');
-    const start = buttonEl('title-start');
     const worlds = buttonEl('title-worlds');
     screen.hidden = false;
     mountTitleArt(painter);
-    start.focus({ preventScroll: true });
+    screen.focus({ preventScroll: true });
     let started = false;
     const go = async (): Promise<void> => {
       if (started || screen.hidden) return;
       started = true;
       const ready = loadAccount();
-      if (ready) {
-        start.disabled = true;
-        start.textContent = '내 마을을 찾는 중…';
-        await ready;
-        start.disabled = false;
-        start.textContent = '시작하기';
-      }
+      if (ready) await ready;
       if (screen.hidden || ticket.open) return;
       const next = firstStop();
       const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -350,7 +327,6 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
         calm ? 0 : 450,
       );
     };
-    start.onclick = () => void go();
     worlds.onclick = () => {
       hideTitle();
       showLibrary();
@@ -380,66 +356,11 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     else {
       showLibrary();
       firstRun = true;
-      configure({ mode: 'solo' }, true);
+      configure({ mode: 'solo' });
     }
   }
 
-  function drawTerrains(): void {
-    if (terrainsDrawn) return;
-    terrainsDrawn = true;
-    const picker = el('arrival-terrains');
-    const canvases: HTMLCanvasElement[] = [];
-    for (const [i, preset] of TERRAIN_PRESETS.entries()) {
-      const label = document.createElement('label');
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'arrival-terrain';
-      radio.value = preset.seed;
-      radio.checked = i === 0;
-      const canvas = document.createElement('canvas');
-      canvas.width = 240;
-      canvas.height = 136;
-      canvas.setAttribute('aria-hidden', 'true');
-      canvases.push(canvas);
-      label.append(radio, canvas, preset.name);
-      picker.append(label);
-      radio.addEventListener('change', paintTerrainBig);
-    }
-    // One island per frame, so opening the step never stalls.
-    canvases.forEach((canvas, i) => {
-      setTimeout(() => paintTerrainPreview(canvas, TERRAIN_PRESETS[i]!.seed), i * 40);
-    });
-  }
-
-  /** 0 shows the whole form at once; 1 to 3 walk through name, land and character. */
-  function showStep(next: number): void {
-    step = next;
-    ticket.dataset.step = String(next);
-    ticket.classList.toggle('setup', firstRun && next > 0);
-    for (const part of form.querySelectorAll<HTMLElement>('[data-step]')) {
-      part.hidden = next ? Number(part.dataset.step) !== next : part.id === 'terrain-field';
-    }
-    // Non-wizard shared/join forms don't submit an accessory to the server.
-    el('arrival-accessories').closest('fieldset')!.hidden = next !== 3;
-    const steps = el('wizard-steps');
-    steps.hidden = !next;
-    steps.textContent = next ? `${next} / 3 · ${STEP_NAMES[next]}` : '';
-    buttonEl('wizard-next').hidden = !next || next === 3;
-    buttonEl('world-submit').hidden = !!next && next < 3;
-    const back = buttonEl('arrival-back');
-    back.textContent = next > 1 ? '← 이전' : '← 마을 목록';
-    back.hidden = firstRun && next <= 1;
-    if (next === 2) {
-      drawTerrains();
-      paintTerrainBig();
-      form.querySelector<HTMLInputElement>('input[name="arrival-terrain"]:checked')?.focus();
-    } else if (next === 3) {
-      repaint();
-      name.focus();
-    } else if (next === 1) title.focus();
-  }
-
-  function configure(next: Task, wizard = false): void {
+  function configure(next: Task): void {
     if (next.mode === 'shared' && account.available && !account.signedIn) {
       googleSignIn();
       return;
@@ -463,8 +384,19 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     (radios.find((option) => option.value === identity?.kind) ?? radios[0])!.checked = true;
     repaint();
     status.textContent = '';
-    showStep(wizard ? 1 : 0);
-    if (!wizard) (next.mode === 'join' ? name : title).focus();
+    // The very first village is just "my village": only the Decko's name and colour are asked.
+    // Only the first village (and none of the shared/join forms) shows more than name and colour.
+    el('arrival-accessories').closest('fieldset')!.hidden = true;
+    ticket.classList.toggle('setup', firstRun);
+    ticket.classList.toggle('simple', firstRun);
+    buttonEl('arrival-back').hidden = firstRun;
+    if (firstRun) {
+      title.value = '내 마을';
+      heading.textContent = '나의 덱코';
+      buttonEl('world-submit').textContent = '들어가기';
+      repaint();
+    }
+    (next.mode === 'join' || firstRun ? name : title).focus();
   }
 
   let passkeyReturn: HTMLElement | undefined;
@@ -514,13 +446,6 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (!task || busy) return;
-    if (step && step < 3) {
-      if (step === 1 && !title.value.trim()) {
-        title.setCustomValidity('마을 이름을 입력해 주세요.');
-        return void title.reportValidity();
-      }
-      return showStep(step + 1);
-    }
     const player = name.value.trim();
     const worldName = title.value.trim();
     if (!player) {
@@ -535,13 +460,7 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     const identity = { name: player, kind, color: dye.value };
     game.library.rememberIdentity(identity);
     if (task.mode === 'solo') {
-      const seed = form.querySelector<HTMLInputElement>('input[name="arrival-terrain"]:checked')?.value;
-      const saved = game.openSolo(
-        newWorldId(),
-        worldName,
-        { ...identity, accessory: accessory() },
-        step && seed ? { version: 3, seed } : undefined,
-      );
+      const saved = game.openSolo(newWorldId(), worldName, { ...identity, accessory: accessory() });
       finish();
       if (!saved) game.notice('이 브라우저에 월드를 저장하지 못했어요.');
     } else if (task.mode === 'shared') join(newWorldId(), identity, worldName, account.signedIn);
@@ -570,11 +489,8 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     await pendingAccount;
     if (!busy && !library.hidden && ticket.open) configure({ mode: 'shared' });
   };
-  buttonEl('wizard-next').onclick = () => form.requestSubmit();
-  buttonEl('arrival-back').onclick = () => {
-    if (step > 1) return showStep(step - 1);
+  buttonEl('arrival-back').onclick = () =>
     showLibrary(task?.mode === 'join' ? code : buttonEl(task?.mode === 'solo' ? 'arrival-solo' : 'arrival-new'));
-  };
 
   return {
     show: showLibrary,

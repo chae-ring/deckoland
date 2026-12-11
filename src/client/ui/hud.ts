@@ -9,6 +9,7 @@ import { incomeRate, nextCareer } from '../../shared/income';
 import { shopItems } from '../../shared/shop';
 import { googleSignIn } from '../account';
 import type { Game, ModalName, Profile } from '../app';
+import { APP_MODE, petImage, startWalk } from '../desktop';
 import { leaveWorld, type NetHooks } from '../net';
 import { canUsePasskeys } from '../passkeys';
 import { previewPrefix } from '../preview-mode';
@@ -768,7 +769,15 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
     }
   }
 
+  async function walk(): Promise<void> {
+    const kind = game.state.kind;
+    const image = petImage(painter, kind, game.state.accessory, avatarColor(game.state.color, kind));
+    if (!(await startWalk(image, game.state.name || '덱코'))) game.notice('산책은 데스크톱 앱에서 할 수 있어요.');
+  }
+
   const act = (): void => {
+    // In the app window the house is home: the exit button is a walk on the real desktop instead.
+    if (APP_MODE && game.indoors) return void walk();
     if (!game.indoors && !game.modal && !game.friendChat && game.tool === 'hand' && game.near() === 'harbor') {
       game.harborAction?.();
       return;
@@ -874,6 +883,7 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
   };
   buttonEl('menuToggle').onclick = () => openPanel('menu');
   buttonEl('menuBack').onclick = () => openPanel('menu');
+  if (APP_MODE) buttonEl('focus').textContent = '산책가기';
   buttonEl('focus').onclick = act;
   buttonEl('career-upgrade').onclick = () => game.improveCareer();
   buttonEl('go').onclick = act;

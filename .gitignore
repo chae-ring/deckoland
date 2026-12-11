@@ -15,3 +15,8 @@ playwright-report/
 /덱코랜드 - 플레이.html
 
 /덱코랜드 - A안 격자 테스트.html
+
+# desktop app build output
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+desktop/web/game.html

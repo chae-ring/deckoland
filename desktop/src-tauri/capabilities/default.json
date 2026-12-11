@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The home window and the desktop-walk overlay",
+  "windows": ["main", "walk"],
+  "permissions": ["core:default"]
+}

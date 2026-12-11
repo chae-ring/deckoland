@@ -11,7 +11,9 @@
     "test:unit": "bun test tests/unit",
     "test:e2e": "bunx playwright test",
     "test:e2e:smoke": "bunx playwright test --grep @smoke",
-    "deploy": "bun run build && bunx wrangler deploy"
+    "deploy": "bun run build && bunx wrangler deploy",
+    "desktop:prepare": "bun desktop/prepare.ts",
+    "desktop": "bun desktop/prepare.ts && cargo run --manifest-path desktop/src-tauri/Cargo.toml"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.2.0",
