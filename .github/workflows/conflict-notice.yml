@@ -54,7 +54,7 @@ jobs:
               if [[ "$labeled" != true ]]; then
                 gh pr edit "$pr" --add-label "$LABEL" >/dev/null
                 gh pr comment "$pr" --body "$MARK
-          main 과 충돌해서 자동 병합되지 않습니다. 아래대로 풀어 주세요.
+          main 과 충돌해서 자동 병합되지 않습니다. 이 PR 을 작업하는 사람이나 AI 에이전트는 아래대로 직접 풀어 주세요.
 
           1. \`git fetch origin main && git merge origin/main\`
           2. 충돌한 파일을 열어 양쪽 내용을 모두 살립니다.
