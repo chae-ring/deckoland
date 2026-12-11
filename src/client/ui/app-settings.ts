@@ -1,5 +1,6 @@
-// The compact house settings: a centred card with tabs (general, worlds, updates).
+// The compact house top bar: settings (night mode, update history) and the skill tree, both centred cards.
 import type { Game } from '../app';
+import { CHANGELOG } from '../changelog';
 import { applyUpdate, checkUpdate, DESKTOP_WALK } from '../desktop';
 import { buttonEl, el, inputEl } from './dom';
 
@@ -35,15 +36,31 @@ export function mountAppSettings(game: Game): void {
   button.onclick = () => open(panel.hidden !== false);
   buttonEl('appSettingsClose').onclick = () => open(false);
   for (const tab of tabs) tab.onclick = () => pick(tab.dataset.tab ?? 'general');
-  buttonEl('appWorlds').addEventListener('click', () => open(false));
   dark.onchange = () => {
     document.documentElement.classList.toggle('dark', dark.checked);
     localStorage.setItem(KEY, dark.checked ? '1' : '0');
   };
 
-  // Updates exist only in the packaged Windows app.
+  const log = el('changelog');
+  for (const entry of CHANGELOG) {
+    const item = document.createElement('li');
+    const head = document.createElement('b');
+    head.textContent = `v${entry.version}`;
+    const date = document.createElement('small');
+    date.textContent = entry.date;
+    const notes = document.createElement('ul');
+    for (const text of entry.notes) {
+      const note = document.createElement('li');
+      note.textContent = text;
+      notes.append(note);
+    }
+    item.append(head, date, notes);
+    log.append(item);
+  }
+
+  // Checking for and installing updates exist only in the packaged Windows app.
   if (DESKTOP_WALK) {
-    buttonEl('tab-update').hidden = false;
+    el('updateTools').hidden = false;
     const status = el('updateStatus');
     const apply = buttonEl('updateApply');
     const check = buttonEl('updateCheck');
@@ -72,16 +89,27 @@ export function mountAppSettings(game: Game): void {
     };
   }
 
-  panel.addEventListener('pointerdown', (event) => {
-    if (event.target === panel) open(false);
-  });
+  const skills = el('skillPanel');
+  const openSkills = (on: boolean): void => {
+    skills.hidden = !on;
+    buttonEl('skillButton').setAttribute('aria-expanded', String(on));
+  };
+  buttonEl('skillButton').onclick = () => openSkills(skills.hidden !== false);
+  buttonEl('skillClose').onclick = () => openSkills(false);
+  for (const overlay of [panel, skills])
+    overlay.addEventListener('pointerdown', (event) => {
+      if (event.target === overlay) overlay === panel ? open(false) : openSkills(false);
+    });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !panel.hidden) open(false);
+    if (event.key !== 'Escape') return;
+    if (!panel.hidden) open(false);
+    if (!skills.hidden) openSkills(false);
   });
   // Only the house screen has a settings tab.
   setInterval(() => {
     const show = Boolean(game.indoors) && !game.modal && !game.arriving;
     if (box.hidden === show) box.hidden = !show;
     if (!show && !panel.hidden) open(false);
+    if (!show && !skills.hidden) openSkills(false);
   }, 200);
 }
