@@ -1,6 +1,6 @@
 // Deckoland desktop shell. The game page is the small home window; "산책가기" opens a transparent,
 // click-through overlay over the whole desktop where the Decko wanders between your icons and windows.
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![windows_subsystem = "windows"]
 
 use std::{
     env, fs,
