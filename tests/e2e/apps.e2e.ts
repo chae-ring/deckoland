@@ -12,10 +12,9 @@ test('the app window replaces the slot bar with four shortcuts; the manual holds
   await expect(page.locator('#toolBar')).toBeHidden();
   await expect(page.locator('#appDock button')).toHaveCount(4);
   await page.locator('#dockTools').click();
-  await expect(page.locator('#toolList').getByText('도끼')).toBeVisible();
-  await expect(page.locator('#toolList').getByText('벤치')).toHaveCount(0);
-  await page.locator('#toolList').getByText('맨손').click();
-  await expect(page.locator('#drawer')).not.toBeVisible();
+  await expect(page.locator('#toolPick button')).toHaveCount(4);
+  await page.locator('#toolPick [data-pick-tool="axe"]').click();
+  await expect(page.locator('#toolPick')).toBeHidden();
   await page.locator('#dockBag').click();
   await expect(page.locator('#bagFish')).toBeAttached();
   await page.locator('#closeModal').click();

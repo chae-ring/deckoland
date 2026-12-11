@@ -87,6 +87,7 @@
         </button>
         <div class="tool-control">
           <span id="equipped">맨손</span>
+          <div id="toolPick" class="tool-pick" role="group" aria-label="도구 고르기" hidden></div>
           <nav id="appDock" class="tool-bar app-dock" aria-label="바로가기">
             <button id="dockTools" type="button" aria-label="도구함" title="도구함"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5 6 20M10.5 8.5c3-2.6 7-2.4 9 .8-3.2 1.6-6.6 1.2-9-.8z"/></svg></button>
             <button id="dockBag" type="button" aria-label="보관함" title="보관함"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8V6.5a3 3 0 0 1 6 0V8M6.5 8h11l1.5 11.5a1 1 0 0 1-1 1.1H6a1 1 0 0 1-1-1.1zM9 13h6"/></svg></button>
@@ -357,9 +358,6 @@
             <div class="app-dots" aria-hidden="true"><i class="on"></i><i></i></div>
           </div>
 
-          <div data-panel="tools" hidden>
-            <h2>도구함</h2>
-            <div id="toolList" class="app-grid" role="group" aria-label="도구"></div>
           </div>
 
           <div data-panel="bag" hidden>

@@ -659,7 +659,6 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
       map: '섬 지도',
       bag: '보관함',
       apps: '앱 모음',
-      tools: '도구함',
       profile: '내 덱코',
       style: '내 덱코',
       residents: '마을 주민',
@@ -979,43 +978,60 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
   buttonEl('dockBag').onclick = () => openPanel('bag');
   buttonEl('dockMap').onclick = () => openPanel('map');
   buttonEl('dockApps').onclick = () => openPanel('apps');
-  // The toolbox is for real tools only; things to place (benches, saplings…) stay in the storage.
-  const TOOLBOX: [Tool, string, string][] = [
-    [
-      'hand',
-      '맨손',
-      '<path d="M9 12V6a1.4 1.4 0 0 1 2.8 0v5-7a1.4 1.4 0 0 1 2.8 0v7-5a1.4 1.4 0 0 1 2.8 0v7-3a1.4 1.4 0 0 1 2.8 0v6c0 4-3 7-7 7-3 0-5-1.5-6.5-4L4 14a1.4 1.4 0 0 1 2.6-1.2z"/>',
-    ],
+  // The tool shortcut opens a small pick of the four real tools; picking the active one again puts it away.
+  const TOOLS: [Tool, string, string][] = [
     ['axe', '도끼', '<path d="M14.5 4.5 6 20M10.5 8.5c3-2.6 7-2.4 9 .8-3.2 1.6-6.6 1.2-9-.8z"/>'],
     ['pickaxe', '곡괭이', '<path d="M12 7 6 20M4 10c4-5.5 12-5.5 16 0"/>'],
     ['hoe', '괭이', '<path d="M17 4 6 20M14 6l6 4-3 3-5-4"/>'],
     ['rod', '낚싯대', '<path d="M4 20C8 11 13 7 20 5v10a2 2 0 0 1-4 0m-9 1 2 2"/>'],
-    ['path', '흙길', '<path d="m3 12 9-6 9 6-9 6zm0 4 9 5 9-5"/>'],
   ];
-  const openToolbox = (): void => {
-    const list = el('toolList');
-    list.replaceChildren();
-    for (const [tool, name, glyph] of TOOLBOX) {
-      const tile = document.createElement('button');
-      tile.type = 'button';
-      tile.className = 'app-icon';
-      tile.setAttribute('aria-pressed', String(game.tool === tool));
-      tile.dataset.toolTile = tool;
-      const art = document.createElement('i');
-      art.setAttribute('aria-hidden', 'true');
-      art.innerHTML = `<svg viewBox="0 0 24 24">${glyph}</svg>`;
-      const label = document.createElement('span');
-      label.textContent = name;
-      tile.append(art, label);
-      tile.onclick = () => {
-        equip(tool);
-        closePanel();
-      };
-      list.append(tile);
+  const pick = el('toolPick');
+  const dockTools = buttonEl('dockTools');
+  const dockToolsArt = dockTools.innerHTML;
+  const syncDockTool = (): void => {
+    const current = TOOLS.find(([tool]) => tool === game.tool);
+    const art = current ? `<svg viewBox="0 0 24 24" aria-hidden="true">${current[2]}</svg>` : dockToolsArt;
+    if (dockTools.dataset.art !== (current?.[0] ?? '')) {
+      dockTools.innerHTML = art;
+      dockTools.dataset.art = current?.[0] ?? '';
     }
-    openPanel('tools');
+    dockTools.setAttribute('aria-label', current ? `도구함 (${current[1]})` : '도구함');
+    dockTools.setAttribute('aria-pressed', String(!!current));
   };
-  buttonEl('dockTools').onclick = openToolbox;
+  const closePick = (): void => {
+    pick.hidden = true;
+    dockTools.setAttribute('aria-expanded', 'false');
+  };
+  for (const [tool, name, glyph] of TOOLS) {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.dataset.pickTool = tool;
+    option.setAttribute('aria-label', name);
+    option.title = name;
+    option.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${glyph}</svg>`;
+    option.onclick = () => {
+      equip(game.tool === tool ? 'hand' : tool);
+      closePick();
+      syncDockTool();
+    };
+    pick.append(option);
+  }
+  dockTools.onclick = () => {
+    pick.hidden = !pick.hidden;
+    dockTools.setAttribute('aria-expanded', String(!pick.hidden));
+    for (const option of pick.querySelectorAll<HTMLButtonElement>('[data-pick-tool]'))
+      option.setAttribute('aria-pressed', String(option.dataset.pickTool === game.tool));
+  };
+  document.addEventListener('pointerdown', (event) => {
+    if (
+      !pick.hidden &&
+      event.target instanceof Node &&
+      !pick.contains(event.target) &&
+      !dockTools.contains(event.target)
+    )
+      closePick();
+  });
+  syncDockTool();
   buttonEl('tileCamera').onclick = () => {
     closePanel();
     // Wait for the drawer to close and the next frame to be drawn, then keep what is on screen.
@@ -1365,6 +1381,7 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
     paintMap(canvasEl('miniMap'), game, false);
     if (game.modal === 'map') paintMap(canvasEl('fullMap'), game, true);
     if (game.modal === 'bag') drawBag();
+    syncDockTool();
     if (game.modal === 'shop') drawShop();
 
     buttonEl('wave').hidden =
