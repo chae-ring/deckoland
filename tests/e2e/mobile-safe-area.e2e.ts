@@ -12,7 +12,7 @@ async function inside(locator: Locator, v: (typeof views)[number]) {
   const box = (await locator.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(v.left);
   expect(box.y).toBeGreaterThanOrEqual(v.top);
-  expect(box.x + box.width).toBeLessThanOrEqual(v.width - v.right);
+  expect(box.x + box.width, `right edge of ${locator} in ${v.name}`).toBeLessThanOrEqual(v.width - v.right);
   expect(box.y + box.height).toBeLessThanOrEqual(v.height - v.bottom);
 }
 
