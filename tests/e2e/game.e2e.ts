@@ -472,7 +472,6 @@ test('the minimap opens the island map, and shore fishing adds a saved fish to t
   await page.reload();
   await page.waitForFunction(() => window.deckoTest && document.getElementById('loading')!.hidden);
   await page.click('#bagButton');
-  await page.click('#tileBag');
   await expect(page.locator('#bagFish')).toHaveText('1');
 });
 
@@ -550,7 +549,6 @@ test('hands, hoe and path change the village beyond the old farm and survive a r
   await modeAt(528, 486).toBe('path');
   await modeAt(572, 486).toBe('path');
   await page.click('#bagButton');
-  await page.click('#tileBag');
   await expect(page.locator('#bagFruit')).toHaveText('1');
   await expect(page.locator('#bagSeeds')).toHaveText('11');
   await page.click('#closeModal');

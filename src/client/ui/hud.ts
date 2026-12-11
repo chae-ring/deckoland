@@ -975,34 +975,35 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
       game.go(game.places[b.dataset.go!]!);
     });
   for (const b of toolButtons) b.addEventListener('click', () => equip(b.dataset.tool as Tool));
-  buttonEl('islandBagButton').onclick = buttonEl('bagButton').onclick = () => openPanel('apps');
-  buttonEl('tileBag').onclick = () => openPanel('bag');
-  buttonEl('tileMap').onclick = () => openPanel('map');
-  buttonEl('tileChat').onclick = () => {
-    closePanel();
-    toggleChat(true);
-  };
+  buttonEl('islandBagButton').onclick = buttonEl('bagButton').onclick = () => openPanel('bag');
+  buttonEl('dockBag').onclick = () => openPanel('bag');
+  buttonEl('dockMap').onclick = () => openPanel('map');
+  buttonEl('dockApps').onclick = () => openPanel('apps');
   // The toolbox is for real tools only; things to place (benches, saplings…) stay in the storage.
-  const TOOLBOX: [Tool, string, string, string][] = [
-    ['hand', '맨손', '🖐️', 'c-yellow'],
-    ['axe', '도끼', '🪓', 'c-orange'],
-    ['pickaxe', '곡괭이', '⛏️', 'c-teal'],
-    ['hoe', '괭이', '🌱', 'c-green'],
-    ['rod', '낚싯대', '🎣', 'c-purple'],
-    ['path', '흙길', '🟫', 'c-pink'],
+  const TOOLBOX: [Tool, string, string][] = [
+    [
+      'hand',
+      '맨손',
+      '<path d="M9 12V6a1.4 1.4 0 0 1 2.8 0v5-7a1.4 1.4 0 0 1 2.8 0v7-5a1.4 1.4 0 0 1 2.8 0v7-3a1.4 1.4 0 0 1 2.8 0v6c0 4-3 7-7 7-3 0-5-1.5-6.5-4L4 14a1.4 1.4 0 0 1 2.6-1.2z"/>',
+    ],
+    ['axe', '도끼', '<path d="M14.5 4.5 6 20M10.5 8.5c3-2.6 7-2.4 9 .8-3.2 1.6-6.6 1.2-9-.8z"/>'],
+    ['pickaxe', '곡괭이', '<path d="M12 7 6 20M4 10c4-5.5 12-5.5 16 0"/>'],
+    ['hoe', '괭이', '<path d="M17 4 6 20M14 6l6 4-3 3-5-4"/>'],
+    ['rod', '낚싯대', '<path d="M4 20C8 11 13 7 20 5v10a2 2 0 0 1-4 0m-9 1 2 2"/>'],
+    ['path', '흙길', '<path d="m3 12 9-6 9 6-9 6zm0 4 9 5 9-5"/>'],
   ];
-  buttonEl('tileTools').onclick = () => {
+  const openToolbox = (): void => {
     const list = el('toolList');
     list.replaceChildren();
-    for (const [tool, name, emoji, color] of TOOLBOX) {
+    for (const [tool, name, glyph] of TOOLBOX) {
       const tile = document.createElement('button');
       tile.type = 'button';
-      tile.className = `app-icon ${color}`;
+      tile.className = 'app-icon';
       tile.setAttribute('aria-pressed', String(game.tool === tool));
       tile.dataset.toolTile = tool;
       const art = document.createElement('i');
       art.setAttribute('aria-hidden', 'true');
-      art.textContent = emoji;
+      art.innerHTML = `<svg viewBox="0 0 24 24">${glyph}</svg>`;
       const label = document.createElement('span');
       label.textContent = name;
       tile.append(art, label);
@@ -1014,6 +1015,7 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
     }
     openPanel('tools');
   };
+  buttonEl('dockTools').onclick = openToolbox;
   buttonEl('tileCamera').onclick = () => {
     closePanel();
     // Wait for the drawer to close and the next frame to be drawn, then keep what is on screen.

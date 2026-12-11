@@ -87,6 +87,12 @@
         </button>
         <div class="tool-control">
           <span id="equipped">맨손</span>
+          <nav id="appDock" class="tool-bar app-dock" aria-label="바로가기">
+            <button id="dockTools" type="button" aria-label="도구함" title="도구함"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5 6 20M10.5 8.5c3-2.6 7-2.4 9 .8-3.2 1.6-6.6 1.2-9-.8z"/></svg></button>
+            <button id="dockBag" type="button" aria-label="보관함" title="보관함"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8V6.5a3 3 0 0 1 6 0V8M6.5 8h11l1.5 11.5a1 1 0 0 1-1 1.1H6a1 1 0 0 1-1-1.1zM9 13h6"/></svg></button>
+            <button id="dockMap" type="button" aria-label="지도" title="지도"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13"/></svg></button>
+            <button id="dockApps" type="button" aria-label="메뉴얼" title="메뉴얼"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+          </nav>
           <nav id="toolBar" class="tool-bar" aria-label="도구 슬롯">
             <button type="button" data-tool="hand" aria-label="맨손" aria-keyshortcuts="1" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12V6a1.4 1.4 0 0 1 2.8 0v5-7a1.4 1.4 0 0 1 2.8 0v7-5a1.4 1.4 0 0 1 2.8 0v7-3a1.4 1.4 0 0 1 2.8 0v5a6 6 0 0 1-6 6h-2c-2 0-3-1-4-3l-3-4a1.5 1.5 0 0 1 2.2-2z"/></svg><kbd aria-hidden="true">1</kbd></button>
             <button type="button" data-tool="hoe" aria-label="괭이" aria-keyshortcuts="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4 6 20M14 6l6 4-3 3-5-4"/></svg><kbd aria-hidden="true">2</kbd></button>
@@ -343,14 +349,10 @@
           </div>
 
           <div data-panel="apps" hidden>
-            <h2>앱 모음</h2>
-            <div class="app-grid" role="group" aria-label="앱 모음">
-              <button id="tileCamera" type="button" class="app-icon c-purple"><i aria-hidden="true">📷</i><span>카메라</span></button>
-              <button id="tileBag" type="button" class="app-icon c-orange"><i aria-hidden="true">🎒</i><span>보관함</span></button>
-              <button id="tileTools" type="button" class="app-icon c-teal"><i aria-hidden="true">🧰</i><span>도구함</span></button>
-              <button id="tileBuild" type="button" class="app-icon c-yellow" disabled><i aria-hidden="true">👷</i><span>건축모드</span><small>준비 중</small></button>
-              <button id="tileMap" type="button" class="app-icon c-green"><i aria-hidden="true">🗺️</i><span>지도</span></button>
-              <button id="tileChat" type="button" class="app-icon c-pink"><i aria-hidden="true">💬</i><span>채팅</span></button>
+            <h2>메뉴얼</h2>
+            <div class="app-grid" role="group" aria-label="메뉴얼">
+              <button id="tileBuild" type="button" class="app-icon" disabled><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20v-6a7 7 0 0 1 14 0v6M12 7v-2M9 20v-4h6v4"/></svg></i><span>건축모드</span><small>준비 중</small></button>
+              <button id="tileCamera" type="button" class="app-icon"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></i><span>카메라</span></button>
             </div>
             <div class="app-dots" aria-hidden="true"><i class="on"></i><i></i></div>
           </div>

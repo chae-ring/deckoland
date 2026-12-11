@@ -3608,7 +3608,8 @@ body[data-hut] #stage #note {
   width: 64px;
   height: 64px;
   border-radius: 20px;
-  font-size: 2rem;
+  background: var(--paper-2);
+  color: var(--ink);
   font-style: normal;
   box-shadow:
     0 3px 0 #0002,
@@ -3635,24 +3636,6 @@ body[data-hut] #stage #note {
   outline: 3px solid var(--forest);
   outline-offset: 2px;
 }
-.c-purple i {
-  background: linear-gradient(#b48cf2, #7d5bd6);
-}
-.c-orange i {
-  background: linear-gradient(#ffb36b, #f08a3c);
-}
-.c-teal i {
-  background: linear-gradient(#6fd6c6, #35a897);
-}
-.c-yellow i {
-  background: linear-gradient(#ffe27a, #f2b936);
-}
-.c-green i {
-  background: linear-gradient(#8fd98f, #4fae6b);
-}
-.c-pink i {
-  background: linear-gradient(#ff9fb8, #e86a8c);
-}
 .app-dots {
   display: flex;
   justify-content: center;
@@ -3672,4 +3655,34 @@ body[data-hut] #stage #note {
 .app-icon[aria-pressed="true"] i {
   outline: 3px solid var(--forest);
   outline-offset: 2px;
+}
+
+.app-icon i svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app-grid {
+  background: none;
+  padding: 8px 4px;
+}
+/* App window: one calm row of shortcuts instead of the five-slot bar. */
+html.app #toolBar,
+html.app #equipped,
+html.app #mapButton {
+  display: none;
+}
+html.app #appDock {
+  display: flex;
+}
+#appDock {
+  display: none;
+}
+
+[data-panel="apps"] .app-grid {
+  grid-template-columns: repeat(2, 1fr);
 }
