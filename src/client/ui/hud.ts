@@ -930,7 +930,7 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
   buttonEl('settings').onclick = () => openPanel('settings');
   buttonEl('residents').onclick = () => openPanel('residents');
   buttonEl('villageShare').onclick = buttonEl('shareFromResidents').onclick = () => openPanel('share');
-  buttonEl('worldSelect').onclick = () => {
+  buttonEl('appWorlds').onclick = buttonEl('worldSelect').onclick = () => {
     closePanel();
     leaveWorld(game);
     setPasskeyStatus('', false);
