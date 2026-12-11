@@ -36,7 +36,8 @@ import {
   type Tool,
   treeObject,
 } from '../shared/gardening';
-import { careerLevel, improveCareer, settleIncome } from '../shared/income';
+import { award, beginWalk, endWalk, type Growth, loadGrowth, newGrowth } from '../shared/growth';
+import { settleIncome } from '../shared/income';
 import { HARBOR } from '../shared/island';
 import { loadLayout } from '../shared/layout';
 import { houseMailbox, MAIL_REACH } from '../shared/mail';
@@ -76,7 +77,8 @@ export type ModalName =
 export type ActionKey =
   | 'rename'
   | 'home-enter'
-  | 'career-upgrade'
+  | 'walk-start'
+  | 'walk-end'
   | 'focus-stop'
   | 'auto-work-start'
   | 'auto-work-stop'
@@ -96,13 +98,12 @@ export interface SoloMessage {
 }
 
 /** The player's own profile, as saved in this browser for solo play. */
-export interface Profile extends Identity {
+export interface Profile extends Identity, Growth {
   map?: MapRecipe;
   coins: number;
   /** Legacy focus state; only old saves and the old wire format use these. */
   start: number;
   paid: number;
-  career: number;
   potted: boolean;
   bought: boolean;
   harvest: number;
@@ -156,7 +157,7 @@ export const defaultProfile = (): Profile => ({
   coins: STARTING_COINS,
   start: 0,
   paid: 0,
-  career: 0,
+  ...newGrowth(),
   potted: false,
   bought: false,
   harvest: 0,
@@ -323,7 +324,7 @@ export class Game {
       ...identity,
       map: recipe,
       season: this.view.season ?? (validSeason(other.season) ? other.season : 'auto'),
-      career: careerLevel(other.career),
+      ...loadGrowth(other),
       fishing: null,
       catches: catchesSchema.parse(other.catches),
       messages: Array.isArray(messages) ? messages.filter((m) => m?.who === '나' && typeof m.text === 'string') : [],
@@ -496,7 +497,9 @@ export class Game {
     }
     for (const k of [
       'coins',
-      'career',
+      'xp',
+      'affection',
+      'hunger',
       'bought',
       'potted',
       'kind',
@@ -589,16 +592,29 @@ export class Game {
     this.friendChat = false;
   }
 
-  improveCareer(): void {
-    if (!this.indoors) return;
+  /** Solo play applies growth here; online the server does and the next state carries it back. */
+  private grow(event: 'fish' | 'fruit' | 'harvest'): void {
+    if (this.netStatus === 'solo') award(this.state, event, this.worldNow());
+  }
+
+  /** The Decko leaves for a walk on the desktop; the time away is what it earns from. */
+  beginWalk(): void {
+    if (this.owner) this.locationAction('walk-start');
+    else {
+      beginWalk(this.state, this.worldNow());
+      this.save();
+    }
+  }
+
+  /** Back from the walk: affection and experience for the minutes actually spent. */
+  endWalk(): void {
     if (this.owner) {
-      this.locationAction('career-upgrade');
+      this.locationAction('walk-end');
       return;
     }
-    this.sync();
-    const upgrade = improveCareer(this.state);
-    if (upgrade.ok) this.save();
-    this.notice(upgrade.message);
+    const done = endWalk(this.state, this.worldNow());
+    this.save();
+    if (done) this.notice(`${done.minutes}분 산책했어요. 경험치 +${done.xp}`);
   }
 
   /** Nearest labeled spot within reach, or null. */
@@ -849,8 +865,14 @@ export class Game {
       );
     this.state.ground = { ...this.state.ground };
     settlePocket(this.state.pocket, op);
-    if (op === 'fruit') this.state.fruit++;
-    if (op === 'reap') this.state.harvest++;
+    if (op === 'fruit') {
+      this.state.fruit++;
+      this.grow('fruit');
+    }
+    if (op === 'reap') {
+      this.state.harvest++;
+      this.grow('harvest');
+    }
     this.tended(op, index);
     this.notice(text);
     this.save();
@@ -942,6 +964,7 @@ export class Game {
     this.showReel(line, caught);
     if (caught) {
       this.notice(collectFish(this.state, line));
+      this.grow('fish');
       this.save();
     } else this.notice('물고기를 놓쳤어요.');
   }

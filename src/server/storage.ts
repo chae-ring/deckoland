@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { catchesSchema, fishingSchema } from '../shared/fishing';
 import { expandLegacyBeds, groundSchema } from '../shared/gardening';
-import { MAX_CAREER } from '../shared/income';
+import { MAX_LEVEL, MAX_STAT, xpAt } from '../shared/growth';
 import { mapRecipeSchema } from '../shared/map-recipe';
 import { pocketSchema, starterPocket } from '../shared/pocket';
 import { PLOT_COUNT } from '../shared/village';
@@ -76,7 +76,11 @@ const profileSchema = z.object({
   focusStarted: z.number(),
   busyUntil: z.number(),
   paid: z.number(),
-  career: z.number().int().min(0).max(MAX_CAREER).catch(0),
+  xp: z.number().min(0).max(xpAt(MAX_LEVEL)).catch(0),
+  affection: z.number().min(0).max(MAX_STAT).catch(50),
+  hunger: z.number().min(0).max(MAX_STAT).catch(70),
+  growthAt: z.number().nonnegative().catch(0),
+  walkAt: z.number().nonnegative().catch(0),
   homePaidAt: z.number().int().nonnegative().catch(0),
   receipts: z.array(receiptSchema),
 });
