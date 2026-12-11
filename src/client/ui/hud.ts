@@ -657,7 +657,9 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
     game.modal = name;
     const title = {
       map: '섬 지도',
-      bag: '가방',
+      bag: '보관함',
+      apps: '앱 모음',
+      tools: '도구함',
       profile: '내 덱코',
       style: '내 덱코',
       residents: '마을 주민',
@@ -973,7 +975,50 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
       game.go(game.places[b.dataset.go!]!);
     });
   for (const b of toolButtons) b.addEventListener('click', () => equip(b.dataset.tool as Tool));
-  buttonEl('islandBagButton').onclick = buttonEl('bagButton').onclick = () => openPanel('bag');
+  buttonEl('islandBagButton').onclick = buttonEl('bagButton').onclick = () => openPanel('apps');
+  buttonEl('tileBag').onclick = () => openPanel('bag');
+  buttonEl('tileTools').onclick = () => {
+    const list = el('toolList');
+    list.replaceChildren();
+    const seen = new Set<string>();
+    for (const b of toolButtons) {
+      const tool = b.dataset.tool;
+      if (!tool || seen.has(tool) || b.closest('#toolList')) continue;
+      const name = b.getAttribute('aria-label') || b.querySelector('span')?.textContent?.trim();
+      if (!name || (b.hidden && !b.closest('.bag-legacy'))) continue;
+      if (b.closest('.bag-legacy') && b.hidden) continue;
+      seen.add(tool);
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'app-tile';
+      tile.setAttribute('aria-pressed', String(game.tool === tool));
+      const label = document.createElement('span');
+      label.textContent = name;
+      tile.append(label);
+      tile.onclick = () => {
+        equip(tool as Tool);
+        closePanel();
+      };
+      list.append(tile);
+    }
+    openPanel('tools');
+  };
+  buttonEl('tileCamera').onclick = () => {
+    closePanel();
+    // Wait for the drawer to close and the next frame to be drawn, then keep what is on screen.
+    setTimeout(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>('#field canvas');
+      if (!canvas) return;
+      requestAnimationFrame(() => {
+        const link = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        link.download = `deckoland-${stamp}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        game.notice('사진을 찍었어요.');
+      });
+    }, 250);
+  };
   buttonEl('forecastButton').onclick = () => openPanel('forecast');
   buttonEl('mapButton').onclick = () => openPanel('map');
   canvasEl('fullMap').onclick = (e) => {

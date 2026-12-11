@@ -3535,4 +3535,42 @@ body[data-hut] #stage #note {
   #hutLeave kbd {
     display: none;
   }
+
+/* App collection: big tiles for the storage, toolbox, build mode and camera. */
+.app-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.app-tile {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  align-content: center;
+  min-height: 88px;
+  padding: 10px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.app-tile b {
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+.app-tile small {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.app-tile:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.app-tile[aria-pressed="true"] {
+  outline: 2px solid var(--forest);
 }
