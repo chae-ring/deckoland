@@ -1,6 +1,15 @@
 // The acorn tree climb, seen from the side: bark behind, mushroom shelves, vines and rest branches.
-import { CLIMB_WIDTH, type ClimbRun, type Ledge, type Vine } from '../../shared/climb';
+import { CLIMB_WIDTH, type ClimbRun, crumbleState, type Ledge, type Vine } from '../../shared/climb';
 import { acorn, paintSquirrel } from './squirrel-art';
+
+/** Another resident on the same tree in a shared village: drawn see-through, never in the way. */
+export interface ClimbPeer {
+  name: string;
+  x: number;
+  y: number;
+  face: 1 | -1;
+  sprite: HTMLCanvasElement;
+}
 
 const SHELVES = ['#e8a65a', '#f0d3a0', '#d9824a', '#e9c27a'];
 
@@ -14,7 +23,7 @@ export class ClimbView {
     private readonly decko: HTMLCanvasElement,
   ) {}
 
-  draw(run: ClimbRun, t: number, dt: number, reducedMotion: boolean): void {
+  draw(run: ClimbRun, t: number, dt: number, reducedMotion: boolean, others: readonly ClimbPeer[] = []): void {
     const canvas = this.canvas;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const box = canvas.getBoundingClientRect();
@@ -114,7 +123,19 @@ export class ClimbView {
 
     for (const v of course.vines) if (visible(v.to) || visible(v.from)) vine(g, v, X, Y, s, t, reducedMotion);
     course.ledges.forEach((l, i) => {
-      if (l.y > 0 && visible(l.y)) ledge(g, l, i, X, Y, s, course.rests.indexOf(l.y));
+      if (!(l.y > 0 && visible(l.y))) return;
+      if (!l.crumble) {
+        ledge(g, l, i, X, Y, s, course.rests.indexOf(l.y));
+        return;
+      }
+      // A cracked shelf shakes before it gives way and shows only as a faint outline while gone.
+      const state = crumbleState(run, i);
+      g.save();
+      if (state < 0) g.globalAlpha = 0.16;
+      else if (state > 0 && !reducedMotion) g.translate(Math.sin(t * 48) * s * 0.05 * state, state * s * 0.04);
+      ledge(g, l, i, X, Y, s, -1);
+      cracks(g, l, X, Y, s);
+      g.restore();
     });
 
     // The golden acorn on the crown.
@@ -129,9 +150,36 @@ export class ClimbView {
       acorn(g, X(goal.x), Y(goal.y + 0.75) + bob, s * 0.55, true);
     }
 
+    // Other climbers, faint and named, behind the player's own Decko.
+    const sprite = s * 1.45;
+    if (others.length) {
+      g.save();
+      g.font = `600 ${Math.round(Math.max(11, s * 0.32))}px system-ui, sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'bottom';
+      for (const o of others) {
+        if (!visible(o.y)) continue;
+        const px = X(o.x);
+        const py = Y(o.y);
+        g.globalAlpha = 0.45;
+        g.save();
+        g.translate(px, py);
+        if (o.face < 0) g.scale(-1, 1);
+        g.drawImage(o.sprite, -sprite / 2, -sprite * 0.75, sprite, sprite);
+        g.restore();
+        g.globalAlpha = 0.85;
+        const ty = py - sprite * 0.78;
+        g.lineWidth = Math.max(2, s * 0.08);
+        g.strokeStyle = 'rgba(40, 28, 18, 0.7)';
+        g.strokeText(o.name, px, ty);
+        g.fillStyle = '#fffaf0';
+        g.fillText(o.name, px, ty);
+      }
+      g.restore();
+    }
+
     // The Decko: a little squash on landing, flipped to face where it goes.
     const squash = reducedMotion ? 0 : Math.max(0, 1 - run.landed / 0.16) * 0.22;
-    const sprite = s * 1.45;
     const dx = X(run.x);
     const dy = Y(run.y);
     g.save();
@@ -145,6 +193,24 @@ export class ClimbView {
     if (run.status === 'done')
       acorn(g, dx, dy - sprite * 0.72 - (reducedMotion ? 0 : Math.abs(Math.sin(t * 6)) * s * 0.1), s * 0.5, true);
   }
+}
+
+/** Pale cracks across a shelf that will give way. */
+function cracks(g: CanvasRenderingContext2D, l: Ledge, X: (x: number) => number, Y: (y: number) => number, s: number) {
+  const top = Y(l.y);
+  g.strokeStyle = 'rgba(70, 35, 12, 0.75)';
+  g.lineWidth = Math.max(1, s * 0.045);
+  g.lineCap = 'round';
+  g.beginPath();
+  const mid = X(l.x + l.w / 2);
+  g.moveTo(mid - s * 0.05, top);
+  g.lineTo(mid + s * 0.06, top + s * 0.14);
+  g.lineTo(mid - s * 0.04, top + s * 0.3);
+  g.moveTo(mid + s * 0.06, top + s * 0.14);
+  g.lineTo(mid + s * 0.22, top + s * 0.2);
+  g.moveTo(X(l.x) + s * 0.12, top + s * 0.04);
+  g.lineTo(X(l.x) + s * 0.2, top + s * 0.18);
+  g.stroke();
 }
 
 function ledge(
