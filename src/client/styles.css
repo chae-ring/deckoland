@@ -3678,7 +3678,7 @@ html.app #islandBagButton {
   display: none !important;
 }
 html.app .tool-control {
-  bottom: 10px;
+  bottom: 22px;
   z-index: 6;
   gap: 10px;
 }
