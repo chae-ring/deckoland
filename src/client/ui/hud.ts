@@ -1254,6 +1254,11 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
       if (el('home-income').textContent !== readout) el('home-income').textContent = readout;
       const balance = `보유 ${game.state.coins}코인`;
       if (el('home-wallet').textContent !== balance) el('home-wallet').textContent = balance;
+      if (APP_MODE) {
+        const coins = `🪙 ${game.state.coins}`;
+        if (el('appCoins').textContent !== coins) el('appCoins').textContent = coins;
+        if (el('appIncome').textContent !== readout) el('appIncome').textContent = readout;
+      }
       const next = nextCareer(career);
       const upgrade = buttonEl('career-upgrade');
       upgrade.hidden = !next;

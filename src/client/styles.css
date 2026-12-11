@@ -2865,9 +2865,28 @@ html.app #stage:not(.app-excursion):not(:has(#focusRoom:not([hidden]))) .hud {
   top: var(--edge-top);
   right: var(--edge-right);
   z-index: 5;
-  display: grid;
-  justify-items: end;
+  display: flex;
+  align-items: center;
   gap: 8px;
+}
+/* Coins and income sit next to the settings gear. */
+#appWallet {
+  display: grid;
+  padding: 5px 12px;
+  line-height: 1.25;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+#appWallet strong {
+  font-size: 15px;
+}
+#appWallet small {
+  font-size: 11px;
+  opacity: 0.75;
+}
+/* In the house the wallet moved to the top; the bottom keeps just the buttons. */
+html.app :is(#focusStatus, #home-wallet, #home-income) {
+  display: none;
 }
 #appSettingsButton {
   display: grid;
@@ -2893,11 +2912,18 @@ html.app #stage:not(.app-excursion):not(:has(#focusRoom:not([hidden]))) .hud {
 html.app #arrival-advanced {
   display: none;
 }
+/* "산책가기" and "마을 둘러보기" share one row at the bottom. */
+html.app #focus {
+  grid-column: 1;
+}
 html.app #app-village {
-  grid-column: 1 / -1;
-  justify-self: center;
-  padding-inline: 12px;
+  grid-column: 2;
+  align-self: stretch;
+  min-height: 44px;
+  padding-inline: 16px;
   border-radius: 999px;
+  background: var(--paper-2);
+  font-weight: 750;
   cursor: pointer;
 }
 html.app #app-village:focus-visible {
