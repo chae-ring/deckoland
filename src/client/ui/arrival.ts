@@ -250,6 +250,17 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     const screen = el('title');
     const start = buttonEl('title-start');
     screen.hidden = false;
+    const crew = el('title-crew');
+    if (!crew.childElementCount) {
+      for (const [i, kind] of PLAYABLE_DECKOS.entries()) {
+        const portrait = document.createElement('canvas');
+        portrait.width = 240;
+        portrait.height = 172;
+        portrait.style.setProperty('--i', String(i));
+        painter.portrait(portrait, kind, 'none', avatarColor(undefined, kind));
+        crew.append(portrait);
+      }
+    }
     start.focus({ preventScroll: true });
     let started = false;
     const go = (): void => {

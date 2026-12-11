@@ -1995,10 +1995,19 @@ input[type="checkbox"] {
   margin-bottom: clamp(14px, 4vh, 40px);
   color: var(--leaf);
 }
-.title-leaf {
-  width: clamp(54px, 11vmin, 100px);
-  filter: drop-shadow(0 3px 0 #2a8a63);
-  animation: title-float 3.2s ease-in-out 1.6s infinite;
+.title-crew {
+  display: flex;
+  justify-content: center;
+  margin-bottom: -6px;
+}
+.title-crew canvas {
+  width: clamp(88px, 21vmin, 176px);
+  height: auto;
+  margin-inline: -4px;
+  filter: drop-shadow(0 3px 0 #00000026);
+  animation:
+    title-hop 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) calc(1.3s + var(--i) * 0.15s) both,
+    title-bob 1.9s ease-in-out calc(2.2s + var(--i) * 0.22s) infinite;
 }
 .title-logo h1 {
   display: flex;
@@ -2053,14 +2062,6 @@ input[type="checkbox"] {
   transform: translateY(3px);
   box-shadow: 0 2px 0 #2a8a63;
 }
-.title-hint {
-  margin: 10px 0 0;
-  color: #fff8e7;
-  font-size: 13px;
-  font-weight: 650;
-  text-shadow: 0 1px 4px #3a2a1ccc;
-  animation: title-fade 0.5s ease 2.2s both;
-}
 @keyframes title-curtain {
   0%,
   20% {
@@ -2081,9 +2082,15 @@ input[type="checkbox"] {
     opacity: 0;
   }
 }
-@keyframes title-float {
+@keyframes title-hop {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) scaleY(1.2);
+  }
+}
+@keyframes title-bob {
   50% {
-    transform: translateY(-6px) rotate(-3deg);
+    transform: translateY(-7px) rotate(-2deg);
   }
 }
 @keyframes title-pulse {
