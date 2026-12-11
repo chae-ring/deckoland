@@ -129,6 +129,14 @@
               <button type="button" role="tab" id="tab-update" data-tab="update" aria-selected="false">업데이트 내역</button>
             </div>
             <section class="app-pane" data-pane="general" role="tabpanel">
+              <form id="appRename" class="app-rename">
+                <label for="appName">덱코 이름</label>
+                <div class="app-rename-row">
+                  <input id="appName" maxlength="24" autocomplete="off" />
+                  <button class="hudbtn green" type="submit">바꾸기</button>
+                </div>
+                <p id="appRenameStatus" class="form-status" role="status"></p>
+              </form>
               <label class="app-setting"><span>다크 모드</span><input id="darkMode" type="checkbox" role="switch" /></label>
             </section>
             <section class="app-pane" data-pane="worlds" role="tabpanel" hidden>

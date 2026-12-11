@@ -3284,3 +3284,21 @@ html.dark .title-screen {
 html.dark #weather {
   filter: brightness(0.4);
 }
+
+.app-rename {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.app-rename label {
+  font-weight: 700;
+  font-size: 13px;
+}
+.app-rename-row {
+  display: flex;
+  gap: 8px;
+}
+.app-rename-row input {
+  flex: 1;
+  min-width: 0;
+}
