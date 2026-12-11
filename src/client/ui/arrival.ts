@@ -219,6 +219,7 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
   };
 
   function showLibrary(focus?: HTMLElement): void {
+    game.endShowcase();
     arriveByBoat = false;
     task = null;
     game.arriving = true;
@@ -247,6 +248,7 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
   /** The first screen of the game: a logo and a start prompt, then straight into the player's own village. */
   function showTitle(): void {
     game.arriving = true;
+    game.beginShowcase();
     const screen = el('title');
     const start = buttonEl('title-start');
     screen.hidden = false;
@@ -285,6 +287,7 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
 
   /** Last stop for returning players, a new solo village for first-time ones; the village list stays in the menu. */
   function enterOwnVillage(): void {
+    game.endShowcase();
     const mine = game.library
       .entries()
       .find((entry) => entry.mode === 'solo' || (entry.founder === true && !!entry.token));

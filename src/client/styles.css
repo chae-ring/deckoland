@@ -1971,7 +1971,7 @@ input[type="checkbox"] {
   background:
     radial-gradient(ellipse at 50% 42%, #fff8e700 28%, #3a2a1c66 100%),
     linear-gradient(#bfe8ff55, #fff3c622 60%, #5b433040);
-  backdrop-filter: saturate(1.1) blur(1.5px);
+  backdrop-filter: saturate(1.1);
   text-align: center;
   transition: opacity 0.45s ease;
 }
@@ -2123,4 +2123,17 @@ input[type="checkbox"] {
 .low-motion .title-screen *,
 .low-motion .title-screen::before {
   animation: none !important;
+}
+
+.title-wipe {
+  position: absolute;
+  inset: 0;
+  background: #1c1510;
+  opacity: 0;
+  pointer-events: none;
+}
+.title-logo,
+#title-start {
+  position: relative;
+  z-index: 1;
 }
