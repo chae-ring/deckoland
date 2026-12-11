@@ -123,12 +123,18 @@ test('the compact app preview opens and resumes directly inside the house', asyn
   await page.locator('#arrival-name').fill('새싹');
   await page.locator('#world-submit').click();
   await expect(page.locator('#focusRoom')).toBeVisible();
-  await expect(page.locator('#focus')).toHaveText('바탕 화면 산책');
+  await expect(page.locator('#focus')).toHaveText('산책가기');
   await expect(page.locator('#title')).toBeHidden();
   await page.reload();
   await page.locator('#title-start').click();
   await expect(page.locator('#focusRoom')).toBeVisible();
-  await page.getByRole('button', { name: '마을 둘러보기' }).click();
-  await expect(page.locator('#focusRoom')).toBeHidden();
-  await expect(page.locator('#menuToggle')).toBeVisible();
+  // 앱 창에는 마을 둘러보기가 없다: 집이 전부다.
+  await expect(page.getByRole('button', { name: '마을 둘러보기' })).toBeHidden();
+});
+
+test('앱 창의 타이틀에는 월드 목록 버튼이 없다', async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 640 });
+  await page.goto('/?test&title&app');
+  await expect(page.locator('#title')).toBeVisible();
+  await expect(page.locator('#title-worlds')).toBeHidden();
 });

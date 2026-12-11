@@ -905,7 +905,7 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
   buttonEl('menuToggle').onclick = () => openPanel('menu');
   buttonEl('menuBack').onclick = () => openPanel('menu');
   if (APP_MODE) {
-    buttonEl('focus').textContent = '바탕 화면 산책';
+    buttonEl('focus').textContent = '산책가기';
     const village = buttonEl('app-village');
     village.hidden = false;
     village.onclick = () => {

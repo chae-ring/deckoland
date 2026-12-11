@@ -2771,3 +2771,11 @@ html.app:not(.desktop) #stage {
 html.app #stage:not(.app-excursion):not(:has(#focusRoom:not([hidden]))) .hud {
   visibility: hidden;
 }
+
+/* 앱 창: 집이 전부라서 마을 둘러보기·마을 자세히 설정은 없고, 시작 문구에는 테두리가 없다. */
+html.app :is(#app-village, #arrival-advanced) {
+  display: none;
+}
+.title-tap:focus-visible {
+  outline: none;
+}
