@@ -2771,3 +2771,10 @@ html.app:not(.desktop) #stage {
 html.app #stage:not(.app-excursion):not(:has(#focusRoom:not([hidden]))) .hud {
   visibility: hidden;
 }
+
+/* 앱 창(세로): "TAP TO START" 문구를 화면 맨 아래에서 띄운다. */
+@media (max-aspect-ratio: 1 / 1) {
+  html.app .title-actions {
+    padding-bottom: 12vh;
+  }
+}
