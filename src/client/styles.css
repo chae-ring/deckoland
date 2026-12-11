@@ -2284,9 +2284,12 @@ input[type="checkbox"] {
     grid-row: 3;
     justify-self: center;
   }
-  /* 앱 창(세로): "TAP TO START" 문구를 화면 맨 아래에서 띄운다. */
+  /* 앱 창(세로): 로고·집·"TAP TO START" 를 전체적으로 조금 아래로 내리고, 문구는 맨 아래에서 띄운다. */
+  html.app .title-screen {
+    padding-top: calc(var(--edge-top) + 5vh);
+  }
   html.app .title-actions {
-    padding-bottom: 12vh;
+    padding-bottom: 8vh;
   }
 }
 
