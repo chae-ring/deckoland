@@ -19,7 +19,7 @@ export function mountAppSettings(game: Game): void {
     panel.hidden = !on;
     button.setAttribute('aria-expanded', String(on));
   };
-  button.onclick = () => open(panel.hidden);
+  button.onclick = () => open(panel.hidden !== false);
   buttonEl('appWorlds').addEventListener('click', () => open(false));
   dark.onchange = () => {
     document.documentElement.classList.toggle('dark', dark.checked);
