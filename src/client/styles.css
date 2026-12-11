@@ -3302,3 +3302,10 @@ html.dark #weather {
   flex: 1;
   min-width: 0;
 }
+
+/* Night mode: text fields keep the cream fill, so their text must stay dark-on-light, or follow the dusk palette. */
+html.dark input:not([type="checkbox"], [type="radio"]),
+html.dark select {
+  background: var(--recess);
+  color: var(--ink);
+}
