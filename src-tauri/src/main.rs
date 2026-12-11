@@ -1,4 +1,5 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+// Windows: never open a console window behind the app, in debug builds too.
+#![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod roaming;
 #[cfg(any(target_os = "macos", windows))]
@@ -100,6 +101,8 @@ fn main() {
         windows_walk::set_walk_hit,
         windows_walk::go_home,
         windows_walk::open_item,
+        updates::update_check,
+        updates::update_apply,
     ]);
     let app = builder
         .menu(|app| {

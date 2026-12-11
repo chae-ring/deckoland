@@ -2983,50 +2983,125 @@ html.app :is(#focusStatus, #home-wallet, #home-income) {
   stroke-width: 2;
   stroke-linecap: round;
 }
-#appSettingsPanel {
-  padding: 10px 14px 4px;
+/* Settings: a centred card with tabs, like the other Deckoland panels. */
+.app-settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #0006;
+}
+.app-settings-overlay[hidden] {
+  display: none;
+}
+.app-settings-card {
+  display: grid;
+  gap: 12px;
+  width: min(360px, 100%);
+  max-height: 100%;
+  padding: 14px 16px 16px;
+  color: var(--ink);
+}
+.app-settings-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.app-settings-card h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+#appSettingsClose {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.app-tabs {
+  display: flex;
+  gap: 6px;
+  border-block-end: 1px solid var(--line);
+}
+.app-tabs button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.app-tabs button[aria-selected="true"] {
+  border-block-end-color: var(--leaf);
+  opacity: 1;
+}
+.app-pane {
+  display: grid;
+  gap: 10px;
+  min-height: 120px;
+  align-content: start;
+}
+.app-pane[hidden] {
+  display: none;
+}
+.app-pane .app-setting-link {
+  margin-top: 0;
+  border-block-start: 0;
+}
+.app-pane p {
+  margin: 0;
+}
+.app-update-status {
+  opacity: 0.8;
 }
 /* Compact setup stays simple. Saved worlds remain available from the house settings. */
 html.app #arrival-advanced {
   display: none;
 }
-/* The bottom bar: the Decko's level on the left, a globe to look around the village on the right.
-   The walk itself has no button; the sitting Decko is dragged out of the window. */
-html.app #focus {
-  display: none;
-}
+/* Growth and the two accessible house actions share the bottom edge. */
 html.app #focusRoom {
-  display: grid;
-  left: auto;
-  right: var(--edge-right);
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 8px;
   width: auto;
   max-width: none;
-  margin: 0;
+  left: auto;
+  right: var(--edge-right);
   transform: none;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  box-shadow: none;
-  backdrop-filter: none;
+  margin: 0;
+  padding: 4px;
 }
-html.app #app-village {
+html.app :is(#focus, #app-village) {
   display: grid;
+  grid-column: auto;
   place-items: center;
-  width: 58px;
-  height: 58px;
+  width: 48px;
+  height: 48px;
   min-height: 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow:
-    0 3px 0 var(--line),
-    0 6px 14px #0002;
   cursor: pointer;
 }
-html.app #app-village svg {
+html.app #focus {
+  background: var(--leaf);
+  color: #fff;
+}
+html.app #app-village {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+html.app :is(#focus, #app-village) svg {
   width: 28px;
   height: 28px;
   fill: none;
@@ -3038,7 +3113,7 @@ html.app #app-village svg {
 html.app #appGrowth {
   top: auto;
   bottom: calc(var(--edge-bottom) + 6px);
-  width: calc(100% - var(--edge-left) - var(--edge-right) - 90px);
+  width: calc(100% - var(--edge-left) - var(--edge-right) - 126px);
   min-height: 70px;
   gap: 12px;
   padding: 8px 16px 8px 14px;

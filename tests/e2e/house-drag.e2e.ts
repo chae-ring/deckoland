@@ -6,7 +6,7 @@ test('dragging the sitting Decko out of the app window sends it for a walk', asy
   await page.waitForFunction(() => window.deckoTest);
   await page.evaluate(() => window.deckoTest.act('home'));
   await page.waitForTimeout(2500);
-  await expect(page.locator('#focus')).toBeHidden();
+  await expect(page.getByRole('button', { name: '산책가기' })).toBeVisible();
   // A short drag only lifts the Decko; it settles back and nothing happens.
   await page.mouse.move(255, 285);
   await page.mouse.down();
