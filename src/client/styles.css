@@ -2990,21 +2990,24 @@ html.app :is(#focusStatus, #home-wallet, #home-income) {
 html.app #arrival-advanced {
   display: none;
 }
-/* "산책가기" and "마을 둘러보기" are two round icon buttons in one row at the bottom. */
+/* The bottom bar: the Decko's level on the left, a globe to look around the village on the right.
+   The walk itself has no button; the sitting Decko is dragged out of the window. */
+html.app #focus {
+  display: none;
+}
 html.app #focusRoom {
-  grid-template-columns: auto auto;
-  justify-content: center;
-  gap: 14px;
+  display: grid;
+  left: auto;
+  right: var(--edge-right);
   width: auto;
   max-width: none;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  padding: 10px 16px;
+  margin: 0;
+  transform: none;
+  padding: 6px;
+  border-radius: 999px;
 }
-html.app :is(#focus, #app-village) {
+html.app #app-village {
   display: grid;
-  grid-column: auto;
   place-items: center;
   width: 58px;
   height: 58px;
@@ -3012,17 +3015,11 @@ html.app :is(#focus, #app-village) {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  cursor: pointer;
-}
-html.app #focus {
-  background: var(--leaf);
-  color: #fff;
-}
-html.app #app-village {
   background: var(--paper-2);
   color: var(--ink);
+  cursor: pointer;
 }
-html.app :is(#focus, #app-village) svg {
+html.app #app-village svg {
   width: 28px;
   height: 28px;
   fill: none;
@@ -3030,6 +3027,23 @@ html.app :is(#focus, #app-village) svg {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+html.app #appGrowth {
+  top: auto;
+  bottom: calc(var(--edge-bottom) + 6px);
+  width: calc(100% - var(--edge-left) - var(--edge-right) - 90px);
+  min-height: 70px;
+  gap: 12px;
+  padding: 8px 16px 8px 14px;
+}
+html.app #appGrowth .lv strong {
+  font-size: 34px;
+}
+html.app #appGrowth .gauge {
+  height: 10px;
+}
+html.app #appGrowth .gauge.xp {
+  height: 12px;
 }
 html.app #app-village:focus-visible {
   outline: 2px solid var(--forest);

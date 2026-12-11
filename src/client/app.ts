@@ -592,6 +592,9 @@ export class Game {
     this.friendChat = false;
   }
 
+  /** Set by the HUD: the Decko was dragged out of the house window. */
+  walkOut?: () => void;
+
   /** Solo play applies growth here; online the server does and the next state carries it back. */
   private grow(event: 'fish' | 'fruit' | 'harvest'): void {
     if (this.netStatus === 'solo') award(this.state, event, this.worldNow());
