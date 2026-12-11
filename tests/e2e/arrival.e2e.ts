@@ -14,9 +14,8 @@ test('the ferry waits for the village and restores the same ticket after a faile
     await route.continue();
   });
   await page.goto('/?test&intro', { waitUntil: 'commit' });
-  await expect(page.locator('#loading .crossing-mark')).toBeVisible();
-  await expect(page.locator('#loading .ferry')).toHaveCSS('animation-name', 'none');
-  await page.screenshot({ path: info.outputPath('splash.png') });
+  // No boot splash while the game downloads.
+  await expect(page.locator('#loading')).toBeHidden();
   start();
   const ticket = page.locator('#arrival');
   await expect(ticket).toBeVisible();
