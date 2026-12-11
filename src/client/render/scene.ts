@@ -5,6 +5,7 @@ import { HARBOR, HARBOR_BOAT } from '../../shared/island';
 import { houseMailbox } from '../../shared/mail';
 import { type Point, villageMap } from '../../shared/village';
 import type { Game } from '../app';
+import { APP_MODE } from '../desktop';
 import { moveAgainstObstacles } from '../movement';
 import type { Input } from '../ui/input';
 import { visibleLine } from '../world';
@@ -78,6 +79,8 @@ export class VillageScene extends Phaser.Scene {
   private decorations: Phaser.GameObjects.Image[] = [];
   private postboxes: Phaser.GameObjects.Image[] = [];
   private newLetter!: Phaser.GameObjects.Graphics;
+  /** App window only: a plain wall of colour behind the home cutaway, so no village shows around it. */
+  private roomBackdrop?: Phaser.GameObjects.Rectangle;
 
   constructor(client: Client) {
     super({ key: 'village' });
@@ -155,6 +158,13 @@ export class VillageScene extends Phaser.Scene {
         .setDepth(box.y + 0.25)
         .setVisible(false);
     });
+    if (APP_MODE)
+      this.roomBackdrop = this.add
+        .rectangle(-6000, -6000, 12000, 12000, 0xd6e4bd)
+        .setOrigin(0)
+        .setScrollFactor(0)
+        .setDepth(FOCUS_DEPTH - 0.5)
+        .setVisible(false);
     this.newLetter = this.add.graphics().setDepth(FOCUS_DEPTH - 1);
     this.newLetter
       .fillStyle(0xffe3a5)
@@ -752,6 +762,8 @@ export class VillageScene extends Phaser.Scene {
       const visible = roomAlpha > 0 && i === game.slot;
       for (const layer of layers) layer.setVisible(visible).setAlpha(roomAlpha);
     }
+
+    this.roomBackdrop?.setVisible(roomAlpha > 0).setAlpha(roomAlpha);
 
     const hover = this.hover && !game.walked && game.t - this.hover.at < 2 ? this.hover.screen : null;
     this.garden.paint(
