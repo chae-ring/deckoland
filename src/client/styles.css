@@ -3222,7 +3222,8 @@ html.dark #weather {
   font-weight: 800;
   letter-spacing: 0.02em;
 }
-.tb-brand svg {
+.tb-brand svg,
+.tb-brand img {
   width: 27px;
   height: 21px;
   pointer-events: none;
