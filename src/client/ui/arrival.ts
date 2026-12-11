@@ -238,6 +238,62 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
     ).focus();
   }
 
+  function enterNow(): void {
+    task = null;
+    game.arriving = false;
+    enterWorld();
+  }
+
+  /** The first screen of the game: a logo and a start prompt, then straight into the player's own village. */
+  function showTitle(): void {
+    game.arriving = true;
+    const screen = el('title');
+    const start = buttonEl('title-start');
+    screen.hidden = false;
+    start.focus({ preventScroll: true });
+    let started = false;
+    const go = (): void => {
+      if (started) return;
+      started = true;
+      screen.classList.add('leaving');
+      const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(
+        () => {
+          screen.hidden = true;
+          screen.classList.remove('leaving');
+          enterOwnVillage();
+        },
+        calm ? 0 : 450,
+      );
+    };
+    screen.addEventListener('click', go);
+    screen.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') go();
+    });
+  }
+
+  /** Last stop for returning players, a new solo village for first-time ones; the village list stays in the menu. */
+  function enterOwnVillage(): void {
+    const mine = game.library
+      .entries()
+      .find((entry) => entry.mode === 'solo' || (entry.founder === true && !!entry.token));
+    if (mine?.mode === 'solo') {
+      const saved = game.openSolo(mine.id, mine.title);
+      enterNow();
+      if (!saved) game.notice('이 브라우저에 월드를 저장하지 못했어요.');
+    } else if (mine?.mode === 'shared') {
+      showLibrary();
+      join(mine.id, { name: mine.name });
+    } else {
+      const kind = PLAYABLE_DECKOS[0];
+      const identity = game.library.identity ?? { name: '주민', kind, color: avatarColor(undefined, kind) };
+      game.library.rememberIdentity(identity);
+      const saved = game.openSolo(newWorldId(), '내 마을', identity);
+      enterNow();
+      if (!saved) game.notice('이 브라우저에 월드를 저장하지 못했어요.');
+    }
+  }
+
   function configure(next: Task): void {
     if (next.mode === 'shared' && account.available && !account.signedIn) {
       googleSignIn();
@@ -387,6 +443,10 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
       }
       if (__BUILD_TARGET__ === 'solo') el('worlds-shared-section').hidden = true;
       const invited = __BUILD_TARGET__ === 'web' ? inviteCode(location.href) : '';
+      if (!invited && !params.has('login') && (params.has('title') || (!params.has('test') && !params.has('intro')))) {
+        showTitle();
+        return;
+      }
       if (params.has('test') && !params.has('intro') && !invited) {
         const position = game.p;
         game.openSolo(LEGACY_SOLO, '내 첫 마을');

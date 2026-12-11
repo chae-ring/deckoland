@@ -113,7 +113,7 @@ button:disabled {
   z-index: 2;
   pointer-events: none;
 }
-#stage:has(#arrival[open], #loading:not([hidden])) :is(.hud, #focusRoom) {
+#stage:has(#arrival[open], #loading:not([hidden]), #title:not([hidden])) :is(.hud, #focusRoom) {
   visibility: hidden;
 }
 .hud {
@@ -1956,4 +1956,151 @@ input[type="checkbox"] {
 .bag-items .resource-tool-art svg {
   width: 100%;
   height: 100%;
+}
+
+/* Title screen: boots like a console game, then the first tap walks into the player's own village. */
+.title-screen {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto minmax(24px, 0.5fr);
+  justify-items: center;
+  align-items: center;
+  padding: var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left);
+  background:
+    radial-gradient(ellipse at 50% 42%, #fff8e700 28%, #3a2a1c66 100%),
+    linear-gradient(#bfe8ff55, #fff3c622 60%, #5b433040);
+  backdrop-filter: saturate(1.1) blur(1.5px);
+  text-align: center;
+  transition: opacity 0.45s ease;
+}
+.title-screen.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.title-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #1c1510;
+  pointer-events: none;
+  animation: title-curtain 1.3s ease-out both;
+}
+.title-logo {
+  align-self: end;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-bottom: clamp(14px, 4vh, 40px);
+  color: var(--leaf);
+}
+.title-leaf {
+  width: clamp(54px, 11vmin, 100px);
+  filter: drop-shadow(0 3px 0 #2a8a63);
+  animation: title-float 3.2s ease-in-out 1.6s infinite;
+}
+.title-logo h1 {
+  display: flex;
+  margin: 0;
+  font-size: clamp(60px, 17vmin, 160px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  filter: drop-shadow(0 0.07em 0 #3f2e20) drop-shadow(0 0.12em 0.18em #00000040);
+}
+.title-logo h1 span {
+  color: var(--paper);
+  -webkit-text-stroke: 0.16em #5b4330;
+  paint-order: stroke fill;
+  animation: title-drop 0.75s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.7s + var(--i) * 0.12s) both;
+}
+.title-logo h1 span:nth-child(even) {
+  color: var(--sun);
+}
+.title-sub {
+  margin: 0;
+  padding: 3px 16px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: var(--rim);
+  box-shadow: 0 3px 0 var(--line);
+  color: var(--ink-soft);
+  font-size: clamp(11px, 2.4vmin, 15px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  animation: title-fade 0.6s ease 1.5s both;
+}
+#title-start {
+  min-width: clamp(180px, 34vmin, 260px);
+  min-height: 56px;
+  padding: 10px 32px;
+  border: var(--rim);
+  border-radius: 999px;
+  background: var(--leaf);
+  box-shadow:
+    0 5px 0 #2a8a63,
+    0 10px 20px #00000030;
+  color: #fff;
+  font-size: clamp(20px, 4.4vmin, 28px);
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  animation:
+    title-fade 0.5s ease 1.8s both,
+    title-pulse 1.6s ease-in-out 2.3s infinite;
+}
+#title-start:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #2a8a63;
+}
+.title-hint {
+  margin: 10px 0 0;
+  color: #fff8e7;
+  font-size: 13px;
+  font-weight: 650;
+  text-shadow: 0 1px 4px #3a2a1ccc;
+  animation: title-fade 0.5s ease 2.2s both;
+}
+@keyframes title-curtain {
+  0%,
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes title-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-1.2em) scale(0.7);
+  }
+}
+@keyframes title-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes title-float {
+  50% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+}
+@keyframes title-pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-screen *,
+  .title-screen::before {
+    animation: none !important;
+  }
+  .title-screen::before {
+    display: none;
+  }
+}
+.low-motion .title-screen *,
+.low-motion .title-screen::before {
+  animation: none !important;
 }
