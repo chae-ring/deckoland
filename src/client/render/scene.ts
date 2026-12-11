@@ -349,6 +349,7 @@ export class VillageScene extends Phaser.Scene {
       if (event.button || this.houseDrag || !this.app.indoors || this.app.modal || this.app.arriving) return;
       if (!onDecko(event)) return;
       this.houseDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0 };
+      this.shake = { last: event.clientX, dir: 0, turns: 0, at: performance.now() };
       canvas.setPointerCapture(event.pointerId);
       canvas.style.cursor = 'grabbing';
       event.preventDefault();
@@ -370,10 +371,11 @@ export class VillageScene extends Phaser.Scene {
       const drag = this.houseDrag;
       if (drag?.id !== event.pointerId) return;
       const moved = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
-      const far = moved > 90;
-      // A plain click is a pat; being put down gently is a relief too.
-      if (!this.mood || this.mood.kind !== 'dizzy') this.setMood('happy', moved < 8 ? 1.8 : 1.1);
-      finish(event, far || (outside(event) && event.type === 'pointerup'));
+      const released = event.type === 'pointerup';
+      const leave = released && (moved > 90 || outside(event));
+      // A cancelled touch neither pats the Decko nor sends it out.
+      if (released && !leave && this.mood?.kind !== 'dizzy') this.setMood('happy', moved < 8 ? 1.8 : 1.1);
+      finish(event, leave);
     };
     canvas.addEventListener('pointerdown', down);
     canvas.addEventListener('pointermove', move);
@@ -702,6 +704,20 @@ export class VillageScene extends Phaser.Scene {
     };
   }
 
+  inspectHouseDecko() {
+    const actor = this.actors.get('working');
+    if (!actor?.image.visible || !this.app.indoors) return null;
+    const { x, y, h } = this.houseDecko;
+    const canvas = this.game.canvas.getBoundingClientRect();
+    return {
+      x: canvas.left + (x - this.cam.x) * this.zoom,
+      y: canvas.top + (y - h * 0.48 - this.cam.y) * this.zoom,
+      held: this.houseDrag !== null,
+      shadow: actor.shadow.visible,
+      reaction: this.emote.visible ? this.emote.text : '',
+    };
+  }
+
   private hideActor(id: string): void {
     const a = this.actors.get(id);
     if (!a) return;
@@ -1022,10 +1038,11 @@ export class VillageScene extends Phaser.Scene {
       if (this.mood && t > this.mood.until) this.mood = null;
       const kind2 = held ? (this.mood?.kind === 'dizzy' ? 'dizzy' : 'surprised') : (this.mood?.kind ?? 'idle');
       // Breathing, an occasional blink, and a little bounce when pleased.
-      const breathe = Math.sin(t * 2.1);
+      const quiet = this.quiet();
+      const breathe = quiet ? 0 : Math.sin(t * 2.1);
       let sx = 1 - 0.012 * breathe;
       let sy = 1 + 0.02 * breathe;
-      const blink = t % 4.3 < 0.14;
+      const blink = !quiet && t % 4.3 < 0.14;
       let closed = blink;
       let lift = 0;
       let tilt = 0;
@@ -1035,13 +1052,13 @@ export class VillageScene extends Phaser.Scene {
         sy = 1.1;
         mark = '!';
       } else if (kind2 === 'dizzy') {
-        tilt = Math.sin(t * 16) * 0.2;
+        tilt = quiet ? 0 : Math.sin(t * 16) * 0.2;
         closed = true;
         mark = '@';
       } else if (kind2 === 'happy') {
         const age = t - (this.mood?.from ?? t);
         closed = true;
-        lift = Math.abs(Math.sin(age * 9)) * 9 * Math.max(0, 1 - age / 1.4);
+        lift = quiet ? 0 : Math.abs(Math.sin(age * 9)) * 9 * Math.max(0, 1 - age / 1.4);
         mark = '♥';
       }
       // Held by the pointer: it follows the drag, lifted a little.

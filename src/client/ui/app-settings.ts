@@ -39,7 +39,7 @@ export function mountAppSettings(game: Game): void {
     }
     if (game.netStatus !== 'solo') {
       status.textContent = game.locationAction('rename', { name })
-        ? '이름을 바꿨어요.'
+        ? '이름을 저장하는 중이에요.'
         : '지금은 저장할 수 없어요. 잠시 뒤 다시 시도해 주세요.';
       return;
     }

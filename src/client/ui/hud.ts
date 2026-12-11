@@ -882,6 +882,10 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
       if (drawer.open) closePanel();
     },
     profileChanged: (message, ok) => {
+      if (APP_MODE && !el('appSettingsPanel').hidden) {
+        if (ok) inputEl('appName').value = game.state.name;
+        el('appRenameStatus').textContent = message;
+      }
       if (game.modal !== 'profile') return;
       if (ok) inputEl('profileName').value = game.state.name;
       el('rename-status').textContent = message;
