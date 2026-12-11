@@ -2869,6 +2869,13 @@ html.app #stage:not(.app-excursion):not(:has(#focusRoom:not([hidden]))) .hud {
   align-items: center;
   gap: 8px;
 }
+/* The small settings dropdown drops below the gear (the coins now share its row). */
+#appSettingsPanel:not(.app-settings-overlay) {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 190px;
+}
 /* Coins and income sit next to the settings gear. */
 #appWallet {
   display: grid;
@@ -2912,19 +2919,46 @@ html.app :is(#focusStatus, #home-wallet, #home-income) {
 html.app #arrival-advanced {
   display: none;
 }
-/* "산책가기" and "마을 둘러보기" share one row at the bottom. */
+/* "산책가기" and "마을 둘러보기" are two round icon buttons in one row at the bottom. */
+html.app #focusRoom {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 14px;
+  width: auto;
+  max-width: none;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+}
+html.app :is(#focus, #app-village) {
+  display: grid;
+  grid-column: auto;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
 html.app #focus {
-  grid-column: 1;
+  background: var(--leaf);
+  color: #fff;
 }
 html.app #app-village {
-  grid-column: 2;
-  align-self: stretch;
-  min-height: 44px;
-  padding-inline: 16px;
-  border-radius: 999px;
   background: var(--paper-2);
-  font-weight: 750;
-  cursor: pointer;
+  color: var(--ink);
+}
+html.app :is(#focus, #app-village) svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 html.app #app-village:focus-visible {
   outline: 2px solid var(--forest);
