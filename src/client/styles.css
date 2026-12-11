@@ -3535,6 +3535,7 @@ body[data-hut] #stage #note {
   #hutLeave kbd {
     display: none;
   }
+}
 
 /* App collection: big tiles for the storage, toolbox, build mode and camera. */
 .app-tiles {
@@ -3573,4 +3574,83 @@ body[data-hut] #stage #note {
 }
 .app-tile[aria-pressed="true"] {
   outline: 2px solid var(--forest);
+}
+
+/* App collection, like a phone's home screen: colourful rounded icons with a small label. */
+[data-panel="apps"] {
+  padding-bottom: 6px;
+}
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 10px;
+  margin-top: 14px;
+  padding: 18px 12px 14px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.app-icon {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.app-icon i {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  font-size: 2rem;
+  font-style: normal;
+  box-shadow: 0 3px 0 #0002, inset 0 2px 0 #fff6;
+  transition: transform 0.12s;
+}
+.app-icon:active:not(:disabled) i {
+  transform: scale(0.92);
+}
+.app-icon small {
+  margin-top: -4px;
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+.app-icon:disabled {
+  cursor: default;
+}
+.app-icon:disabled i {
+  filter: grayscale(0.5);
+  opacity: 0.7;
+}
+.app-icon:focus-visible i {
+  outline: 3px solid var(--forest);
+  outline-offset: 2px;
+}
+.c-purple i { background: linear-gradient(#b48cf2, #7d5bd6); }
+.c-orange i { background: linear-gradient(#ffb36b, #f08a3c); }
+.c-teal i { background: linear-gradient(#6fd6c6, #35a897); }
+.c-yellow i { background: linear-gradient(#ffe27a, #f2b936); }
+.c-green i { background: linear-gradient(#8fd98f, #4fae6b); }
+.c-pink i { background: linear-gradient(#ff9fb8, #e86a8c); }
+.app-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.app-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.app-dots i.on {
+  background: var(--forest);
 }

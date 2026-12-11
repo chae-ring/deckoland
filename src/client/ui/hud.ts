@@ -977,6 +977,11 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
   for (const b of toolButtons) b.addEventListener('click', () => equip(b.dataset.tool as Tool));
   buttonEl('islandBagButton').onclick = buttonEl('bagButton').onclick = () => openPanel('apps');
   buttonEl('tileBag').onclick = () => openPanel('bag');
+  buttonEl('tileMap').onclick = () => openPanel('map');
+  buttonEl('tileChat').onclick = () => {
+    closePanel();
+    toggleChat(true);
+  };
   buttonEl('tileTools').onclick = () => {
     const list = el('toolList');
     list.replaceChildren();

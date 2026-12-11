@@ -344,12 +344,15 @@
 
           <div data-panel="apps" hidden>
             <h2>앱 모음</h2>
-            <div class="app-tiles" role="group" aria-label="앱 모음">
-              <button id="tileBag" type="button" class="app-tile"><b>🎒</b><span>보관함</span></button>
-              <button id="tileTools" type="button" class="app-tile"><b>🧰</b><span>도구함</span></button>
-              <button id="tileBuild" type="button" class="app-tile" disabled><b>🏗️</b><span>건축모드</span><small>준비 중</small></button>
-              <button id="tileCamera" type="button" class="app-tile"><b>📷</b><span>카메라</span></button>
+            <div class="app-grid" role="group" aria-label="앱 모음">
+              <button id="tileCamera" type="button" class="app-icon c-purple"><i aria-hidden="true">📷</i><span>카메라</span></button>
+              <button id="tileBag" type="button" class="app-icon c-orange"><i aria-hidden="true">🎒</i><span>보관함</span></button>
+              <button id="tileTools" type="button" class="app-icon c-teal"><i aria-hidden="true">🧰</i><span>도구함</span></button>
+              <button id="tileBuild" type="button" class="app-icon c-yellow" disabled><i aria-hidden="true">👷</i><span>건축모드</span><small>준비 중</small></button>
+              <button id="tileMap" type="button" class="app-icon c-green"><i aria-hidden="true">🗺️</i><span>지도</span></button>
+              <button id="tileChat" type="button" class="app-icon c-pink"><i aria-hidden="true">💬</i><span>채팅</span></button>
             </div>
+            <div class="app-dots" aria-hidden="true"><i class="on"></i><i></i></div>
           </div>
 
           <div data-panel="tools" hidden>
