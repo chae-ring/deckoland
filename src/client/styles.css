@@ -3224,8 +3224,8 @@ html.dark #weather {
 }
 .tb-brand svg,
 .tb-brand img {
-  width: 27px;
-  height: 21px;
+  width: 20px;
+  height: 15px;
   pointer-events: none;
 }
 .tb-controls {
