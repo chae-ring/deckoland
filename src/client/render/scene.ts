@@ -1014,8 +1014,8 @@ export class VillageScene extends Phaser.Scene {
       a.hat.setVisible(false);
       a.cartBack.setVisible(false);
       a.cartFront.setVisible(false);
-      const rx = room.cx + 10;
-      const ry = room.cy + 86;
+      const rx = room.cx + 22;
+      const ry = room.cy + 50;
       this.houseDecko = { x: rx, y: ry, w, h };
       const t = game.t;
       const held = !!this.houseDrag;
@@ -1051,14 +1051,14 @@ export class VillageScene extends Phaser.Scene {
       a.shadow
         .setTexture('contact-shadow')
         .setPosition(rx + (this.houseDrag?.dx ?? 0), ry + (this.houseDrag?.dy ?? 0) + 2)
-        .setDepth(FOCUS_DEPTH + 3.4)
+        .setDepth(FOCUS_DEPTH + (held ? 3.4 : 2.4))
         .setDisplaySize(w * (held || lift > 2 ? 0.7 : 0.95), 12)
         .setAlpha(alpha * 0.4)
-        .setVisible(alpha > 0);
+        .setVisible(alpha > 0 && held);
       a.image
         .setTexture(sprite.body, actorTexture(frameFor(kind)))
         .setOrigin(actorFoot(s), s.sole)
-        .setDepth(FOCUS_DEPTH + 3.5)
+        .setDepth(FOCUS_DEPTH + (held ? 3.5 : 2.5))
         .setPosition(px, py)
         .setDisplaySize(w * sx, h * sy)
         .setFlipX(false)
@@ -1068,7 +1068,7 @@ export class VillageScene extends Phaser.Scene {
       a.face
         .setTexture(closed ? sprite.asleep : sprite.face)
         .setOrigin(actorFoot(s), s.sole)
-        .setDepth(FOCUS_DEPTH + 3.6)
+        .setDepth(FOCUS_DEPTH + (held ? 3.6 : 2.6))
         .setPosition(px, py)
         .setDisplaySize(w * sx, h * sy)
         .setFlipX(false)
