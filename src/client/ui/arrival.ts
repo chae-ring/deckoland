@@ -3,6 +3,7 @@ import { avatarColor, SHAPE_NAMES } from '../../shared/avatar';
 import { PLAYABLE_DECKOS, ROOM_PATTERN, WORLD_TITLE_MAX_LENGTH } from '../../shared/content';
 import { googleSignIn, offlineAccount, readAccount } from '../account';
 import type { Game } from '../app';
+import { APP_MODE } from '../desktop';
 import { connect, type NetHooks } from '../net';
 import { canUsePasskeys } from '../passkeys';
 import type { PropsPainter } from '../render/props';
@@ -315,8 +316,9 @@ export function arrival(game: Game, painter: PropsPainter, enterWorld: () => voi
       if (ready) await ready;
       if (screen.hidden || ticket.open) return;
       const next = firstStop();
-      const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      screen.classList.add('newSolo' in next ? 'setup-mode' : 'leaving');
+      // In the app window the title just hands over to the house: no fade that shows the village behind it.
+      const calm = APP_MODE || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!(APP_MODE && !('newSolo' in next))) screen.classList.add('newSolo' in next ? 'setup-mode' : 'leaving');
       setTimeout(
         () => {
           if (screen.hidden || ticket.open) return;

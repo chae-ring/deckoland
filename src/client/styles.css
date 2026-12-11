@@ -2674,3 +2674,8 @@ html.app:not(.desktop) #stage {
     padding-bottom: 12vh;
   }
 }
+
+/* App window: only the house is ever shown, so the village HUD (place names, tools, map) never flashes in. */
+html.app #stage:not(:has(#focusRoom:not([hidden]))) .hud {
+  visibility: hidden;
+}
