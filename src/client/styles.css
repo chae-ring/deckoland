@@ -2231,12 +2231,13 @@ input[type="checkbox"] {
     grid-row: 1;
     justify-self: center;
     font-size: clamp(28px, 10.6vw, 80px);
+    margin-top: 6vh;
   }
   .title-house {
     grid-row: 2;
     align-self: center;
     height: auto;
-    width: min(100%, 66vh * 800 / 810);
+    width: min(100%, 60vh * 800 / 810);
   }
   .title-actions {
     grid-row: 3;
