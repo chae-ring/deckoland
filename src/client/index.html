@@ -12,8 +12,11 @@
       <div id="field"></div>
       <canvas id="props" aria-hidden="true"></canvas>
       <canvas id="weather" aria-hidden="true"></canvas>
-      <!-- No boot splash: the page just shows the title once the game is ready. -->
-      <div id="loading" hidden></div>
+      <!-- Only a slow first load needs a status; the animated ferry belongs to a village crossing. -->
+      <div id="loading" class="boot-wait">
+        <b aria-hidden="true">덱코랜드</b>
+        <p role="status">마을을 깨우고 있어요.</p>
+      </div>
 
       <div id="title" class="title-screen" hidden>
         <div id="title-meadow" class="title-meadow" aria-hidden="true"></div>

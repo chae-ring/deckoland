@@ -62,7 +62,10 @@ button:disabled {
 [hidden] {
   display: none !important;
 }
-:root:has(#loading:not([hidden]), #crossing:not([hidden])) {
+:root:has(#loading:not([hidden])) {
+  background: #cfe2f0;
+}
+:root:has(#crossing:not([hidden])) {
   background: var(--splash-sea);
 }
 #stage {
@@ -132,6 +135,34 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 /* One small, readable interlude. No progress number without measurable progress. */
+.boot-wait {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left);
+  background: #cfe2f0;
+  color: var(--ink);
+  text-align: center;
+  visibility: hidden;
+  /* Fast boots skip the fallback entirely; no extra wait or entrance animation. */
+  animation: boot-wait 1ms step-end 500ms forwards;
+}
+.boot-wait b {
+  font-size: clamp(24px, 6vmin, 38px);
+  font-weight: 850;
+}
+.boot-wait p {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+@keyframes boot-wait {
+  to {
+    visibility: visible;
+  }
+}
 .crossing {
   position: absolute;
   z-index: 7;

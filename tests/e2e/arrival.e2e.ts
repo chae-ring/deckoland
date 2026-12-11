@@ -5,18 +5,7 @@ test('the ferry waits for the village and restores the same ticket after a faile
 }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  let start = () => {};
-  const downloaded = new Promise<void>((resolve) => {
-    start = resolve;
-  });
-  await page.route('**/index-*.js', async (route) => {
-    await downloaded;
-    await route.continue();
-  });
-  await page.goto('/?test&intro', { waitUntil: 'commit' });
-  // No boot splash while the game downloads.
-  await expect(page.locator('#loading')).toBeHidden();
-  start();
+  await page.goto('/?test&intro');
   const ticket = page.locator('#arrival');
   await expect(ticket).toBeVisible();
   await expect(page.locator('#loading')).toBeHidden();
