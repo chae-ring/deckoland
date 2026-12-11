@@ -1041,8 +1041,10 @@ export class VillageScene extends Phaser.Scene {
       // Breathing, an occasional blink, and a little bounce when pleased.
       const quiet = this.quiet();
       const breathe = quiet ? 0 : Math.sin(t * 2.1);
-      let sx = 1 - 0.012 * breathe;
-      let sy = 1 + 0.02 * breathe;
+      // Smaller than standing so the chair back remains visible.
+      const sitScale = held ? 1 : 0.8;
+      let sx = sitScale * (1 - 0.012 * breathe);
+      let sy = sitScale * (1 + 0.02 * breathe);
       const blink = !quiet && t % 4.3 < 0.14;
       let closed = blink;
       let lift = 0;
