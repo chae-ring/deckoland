@@ -94,6 +94,7 @@ test('the title always offers the world and invitation list before first-time se
     route.fulfill({ json: { available: true, signedIn: false, worlds: [] } }),
   );
   await page.goto('/?test&title');
+  await expect(page.getByRole('button', { name: '시작하기', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: '월드 목록', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
