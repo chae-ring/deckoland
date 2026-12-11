@@ -8,6 +8,16 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <header id="appTitlebar" class="app-titlebar" data-window-drag-region hidden>
+      <span class="tb-brand" data-window-drag-region>
+        <svg viewBox="20 2 50 38" aria-hidden="true"><path d="M24 28c-3-5 0-11 6-13 2-8 8-11 13-9 6 1 8 7 13 7 4 0 7-4 5-8 8 7 3 15-5 15v8z" fill="#f5543a"/><path d="M32 21v2m12-2v2" stroke="#3b1f14" stroke-width="3" stroke-linecap="round"/></svg>
+        Deckoland
+      </span>
+      <span class="tb-controls">
+        <button id="tbMin" type="button" aria-label="최소화"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8"/></svg></button>
+        <button id="tbClose" type="button" class="tb-close" aria-label="창 닫기"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 2.5 7 7m0-7-7 7"/></svg></button>
+      </span>
+    </header>
     <main id="stage">
       <div id="field"></div>
       <canvas id="props" aria-hidden="true"></canvas>
