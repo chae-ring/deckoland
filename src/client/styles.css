@@ -2194,6 +2194,7 @@ input[type="checkbox"] {
 .title-side h1 {
   display: flex;
   margin: 0;
+  /* Constrain the wordmark to its actual column after asymmetric phone insets. */
   font-size: clamp(18px, min(6.1vw, 15vh, 13cqw), 110px);
   font-weight: 900;
   letter-spacing: -0.02em;
