@@ -1016,7 +1016,7 @@ export class VillageScene extends Phaser.Scene {
       a.cartBack.setVisible(false);
       a.cartFront.setVisible(false);
       const rx = room.cx + 22;
-      const ry = room.cy + 40;
+      const ry = room.cy + 47;
       this.houseDecko = { x: rx, y: ry, w, h };
       const t = game.t;
       const held = !!this.houseDrag;
