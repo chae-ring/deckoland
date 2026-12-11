@@ -982,26 +982,32 @@ export function createHud(game: Game, painter: PropsPainter, focusCanvas: () => 
     closePanel();
     toggleChat(true);
   };
+  // The toolbox is for real tools only; things to place (benches, saplings…) stay in the storage.
+  const TOOLBOX: [Tool, string, string, string][] = [
+    ['hand', '맨손', '🖐️', 'c-yellow'],
+    ['axe', '도끼', '🪓', 'c-orange'],
+    ['pickaxe', '곡괭이', '⛏️', 'c-teal'],
+    ['hoe', '괭이', '🌱', 'c-green'],
+    ['rod', '낚싯대', '🎣', 'c-purple'],
+    ['path', '흙길', '🟫', 'c-pink'],
+  ];
   buttonEl('tileTools').onclick = () => {
     const list = el('toolList');
     list.replaceChildren();
-    const seen = new Set<string>();
-    for (const b of toolButtons) {
-      const tool = b.dataset.tool;
-      if (!tool || seen.has(tool) || b.closest('#toolList')) continue;
-      const name = b.getAttribute('aria-label') || b.querySelector('span')?.textContent?.trim();
-      if (!name || (b.hidden && !b.closest('.bag-legacy'))) continue;
-      if (b.closest('.bag-legacy') && b.hidden) continue;
-      seen.add(tool);
+    for (const [tool, name, emoji, color] of TOOLBOX) {
       const tile = document.createElement('button');
       tile.type = 'button';
-      tile.className = 'app-tile';
+      tile.className = `app-icon ${color}`;
       tile.setAttribute('aria-pressed', String(game.tool === tool));
+      tile.dataset.toolTile = tool;
+      const art = document.createElement('i');
+      art.setAttribute('aria-hidden', 'true');
+      art.textContent = emoji;
       const label = document.createElement('span');
       label.textContent = name;
-      tile.append(label);
+      tile.append(art, label);
       tile.onclick = () => {
-        equip(tool as Tool);
+        equip(tool);
         closePanel();
       };
       list.append(tile);

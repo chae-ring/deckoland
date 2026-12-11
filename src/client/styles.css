@@ -3610,7 +3610,9 @@ body[data-hut] #stage #note {
   border-radius: 20px;
   font-size: 2rem;
   font-style: normal;
-  box-shadow: 0 3px 0 #0002, inset 0 2px 0 #fff6;
+  box-shadow:
+    0 3px 0 #0002,
+    inset 0 2px 0 #fff6;
   transition: transform 0.12s;
 }
 .app-icon:active:not(:disabled) i {
@@ -3633,12 +3635,24 @@ body[data-hut] #stage #note {
   outline: 3px solid var(--forest);
   outline-offset: 2px;
 }
-.c-purple i { background: linear-gradient(#b48cf2, #7d5bd6); }
-.c-orange i { background: linear-gradient(#ffb36b, #f08a3c); }
-.c-teal i { background: linear-gradient(#6fd6c6, #35a897); }
-.c-yellow i { background: linear-gradient(#ffe27a, #f2b936); }
-.c-green i { background: linear-gradient(#8fd98f, #4fae6b); }
-.c-pink i { background: linear-gradient(#ff9fb8, #e86a8c); }
+.c-purple i {
+  background: linear-gradient(#b48cf2, #7d5bd6);
+}
+.c-orange i {
+  background: linear-gradient(#ffb36b, #f08a3c);
+}
+.c-teal i {
+  background: linear-gradient(#6fd6c6, #35a897);
+}
+.c-yellow i {
+  background: linear-gradient(#ffe27a, #f2b936);
+}
+.c-green i {
+  background: linear-gradient(#8fd98f, #4fae6b);
+}
+.c-pink i {
+  background: linear-gradient(#ff9fb8, #e86a8c);
+}
 .app-dots {
   display: flex;
   justify-content: center;
@@ -3653,4 +3667,9 @@ body[data-hut] #stage #note {
 }
 .app-dots i.on {
   background: var(--forest);
+}
+
+.app-icon[aria-pressed="true"] i {
+  outline: 3px solid var(--forest);
+  outline-offset: 2px;
 }

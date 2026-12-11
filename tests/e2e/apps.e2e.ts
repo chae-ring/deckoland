@@ -12,6 +12,8 @@ test('the bag button opens the app collection: storage, toolbox, camera, and bui
   await page.locator('#bagButton').click();
   await expect(page.locator('#tileBuild')).toBeDisabled();
   await page.locator('#tileTools').click();
+  await expect(page.locator('#toolList').getByText('도끼')).toBeVisible();
+  await expect(page.locator('#toolList').getByText('벤치')).toHaveCount(0);
   await page.locator('#toolList').getByText('맨손').click();
   await expect(page.locator('#drawer')).not.toBeVisible();
   await page.locator('#bagButton').click();
